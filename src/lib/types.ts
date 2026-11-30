@@ -1,0 +1,31 @@
+import type { Location, Material } from '#lib/constants.js';
+
+export interface Brand {
+	id: number;
+	name: string;
+}
+
+export interface Support {
+	id: number;
+	name: string;
+	weightG: number;
+}
+
+export interface Filament {
+	id: number;
+	brandId: number;
+	brandName: string;
+	material: Material;
+	line: string;
+	colorName: string;
+	colorHex: string;
+	supportId: number | null;
+	hasCore: boolean;
+	addedOn: string;
+	initialWeightG: number;
+	grossWeightG: number;
+	remainingG: number;
+	remainingPct: number;
+	location: Location;
+	slot: number | null;
+}
