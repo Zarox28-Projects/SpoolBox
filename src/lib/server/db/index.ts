@@ -1,0 +1,27 @@
+import { mkdirSync } from 'node:fs';
+import path from 'node:path';
+
+import { Database } from 'bun:sqlite';
+
+import { DATABASE_PATH } from '$app/env/private';
+
+import { createLogger } from '#lib/server/logger.js';
+
+const log = createLogger({ module: 'db' });
+
+function open(): Database {
+	mkdirSync(path.dirname(DATABASE_PATH), { recursive: true });
+
+	const database = new Database(DATABASE_PATH, { create: true, strict: true });
+	database.run('PRAGMA journal_mode = WAL');
+	database.run('PRAGMA foreign_keys = ON');
+	database.run('PRAGMA busy_timeout = 5000');
+
+	log.info({ path: DATABASE_PATH }, 'Database opened');
+	return database;
+}
+
+// Cache the connection on globalThis so dev-mode HMR does not open a new one on every reload
+const globalForDb = globalThis as typeof globalThis & { __spoolboxDb?: Database };
+
+export const db = (globalForDb.__spoolboxDb ??= open());
