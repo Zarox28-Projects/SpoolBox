@@ -29,3 +29,9 @@ export interface Filament {
 	location: Location;
 	slot: number | null;
 }
+
+export interface ColorPreset {
+	id: number;
+	name: string;
+	hex: string;
+}

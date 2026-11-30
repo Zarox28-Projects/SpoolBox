@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Disc3, LayoutGrid, Moon, Settings, Sun } from '@lucide/svelte';
+	import { Disc3, LayoutGrid, Moon, Plus, Settings, Sun } from '@lucide/svelte';
 	import { toggleMode } from 'mode-watcher';
 
 	import { page } from '$app/state';
@@ -11,6 +11,7 @@
 
 	const links = [
 		{ href: '/', label: () => m.nav_board(), icon: LayoutGrid },
+		{ href: '/filaments/new', label: () => m.nav_add(), icon: Plus },
 		{ href: '/settings', label: () => m.nav_settings(), icon: Settings }
 	];
 

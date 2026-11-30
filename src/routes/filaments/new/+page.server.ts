@@ -1,0 +1,52 @@
+import { fail } from '@sveltejs/kit';
+import { superValidate } from 'sveltekit-superforms';
+import { zod4 } from 'sveltekit-superforms/adapters';
+
+import { filamentFormSchema } from '#lib/schemas/filament-form.js';
+import { createLogger } from '#lib/server/logger.js';
+import { listBrands, listColors, listSupports } from '#lib/server/repositories/catalog.js';
+import { createFilament } from '#lib/server/repositories/filaments.js';
+import { toFilamentInput } from '#lib/server/services/filament-form.js';
+
+import type { Actions, PageServerLoad } from './$types';
+
+const log = createLogger({ module: 'filaments' });
+
+export const load: PageServerLoad = async () => {
+	// 'sv-SE' formats the local date as YYYY-MM-DD
+	const today = new Date().toLocaleDateString('sv-SE');
+
+	return {
+		brands: listBrands(),
+		supports: listSupports(),
+		colors: listColors(),
+		form: await superValidate(
+			{
+				brand: '',
+				customBrand: '',
+				material: 'PLA',
+				line: '',
+				colorName: '',
+				colorHex: '#FFFFFF',
+				supportId: 'none',
+				hasCore: false,
+				addedOn: today,
+				initialWeightG: 1000,
+				grossWeightG: 1000
+			},
+			zod4(filamentFormSchema),
+			{ errors: false }
+		)
+	};
+};
+
+export const actions: Actions = {
+	create: async ({ request }) => {
+		const form = await superValidate(request, zod4(filamentFormSchema));
+		if (!form.valid) return fail(400, { form });
+
+		const filament = createFilament(toFilamentInput(form.data));
+		log.info({ id: filament.id }, 'Filament created');
+		return { form };
+	}
+};

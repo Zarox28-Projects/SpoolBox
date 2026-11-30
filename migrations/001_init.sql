@@ -25,7 +25,7 @@ CREATE TABLE settings (
 	value TEXT NOT NULL
 );
 
-INSERT INTO settings (key, value) VALUES ('low_stock_percent', '20');
+INSERT INTO settings (key, value) VALUES ('low_stock_percent', '10');
 
 -- Filaments
 CREATE TABLE filaments (

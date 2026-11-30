@@ -1,4 +1,4 @@
-import type { Brand, Support } from '#lib/types.js';
+import type { Brand, ColorPreset, Support } from '#lib/types.js';
 
 import { db } from '../db/index.ts';
 
@@ -80,13 +80,21 @@ export function deleteSupport(id: number): DeleteResult {
 	}
 }
 
+// Color presets
+
+export function listColors(): ColorPreset[] {
+	return db
+		.query<ColorPreset, []>('SELECT id, name, hex FROM color_presets ORDER BY position, name')
+		.all();
+}
+
 // Settings
 
 export function getLowStockPercent(): number {
 	const row = db
 		.query<{ value: string }, []>("SELECT value FROM settings WHERE key = 'low_stock_percent'")
 		.get();
-	return row ? Number(row.value) : 20;
+	return row ? Number(row.value) : 10;
 }
 
 export function setLowStockPercent(percent: number): void {

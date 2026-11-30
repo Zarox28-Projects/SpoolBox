@@ -1,0 +1,43 @@
+import { z } from 'zod';
+
+import { MATERIALS } from '#lib/constants.js';
+import { m } from '#lib/paraglide/messages.js';
+
+const text = (max: number) =>
+	z
+		.string({ error: () => m.err_required() })
+		.trim()
+		.max(max, { error: () => m.err_too_long({ max }) });
+
+export const filamentFormSchema = z
+	.object({
+		// A brand id as a string, or 'custom' when the brand is typed in
+		brand: z.string({ error: () => m.err_required() }).min(1, { error: () => m.err_required() }),
+		customBrand: text(50).default(''),
+		material: z.enum(MATERIALS, { error: () => m.err_required() }),
+		line: text(50).default(''),
+		colorName: text(50).min(1, { error: () => m.err_required() }),
+		colorHex: z.string().regex(/^#[0-9a-fA-F]{6}$/, { error: () => m.err_invalid_color() }),
+		// A support id as a string, or 'none' for a refill without spool
+		supportId: z.string().default('none'),
+		hasCore: z.boolean().default(false),
+		addedOn: z.iso.date({ error: () => m.err_invalid_date() }),
+		initialWeightG: z
+			.number({ error: () => m.err_invalid_number() })
+			.positive({ error: () => m.err_invalid_number() })
+			.max(10_000, { error: () => m.err_invalid_number() }),
+		grossWeightG: z
+			.number({ error: () => m.err_invalid_number() })
+			.min(0, { error: () => m.err_invalid_number() })
+			.max(20_000, { error: () => m.err_invalid_number() })
+	})
+	.refine((value) => value.brand !== 'custom' || value.customBrand.length > 0, {
+		error: () => m.err_required(),
+		path: ['customBrand']
+	})
+	.refine((value) => !value.hasCore || value.supportId !== 'none', {
+		error: () => m.err_core_needs_support(),
+		path: ['hasCore']
+	});
+
+export type FilamentFormData = z.infer<typeof filamentFormSchema>;
