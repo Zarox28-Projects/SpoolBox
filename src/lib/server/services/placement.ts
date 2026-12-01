@@ -1,13 +1,8 @@
 import { placementSchema, type Placement } from '#lib/schemas/filament.js';
+import type { MoveResult } from '#lib/types.js';
 
 import { db } from '../db/index.ts';
 import { findBySlot, getFilament, setPlacement } from '../repositories/filaments.ts';
-
-export type MoveResult =
-	| { status: 'moved' }
-	| { status: 'not-found' }
-	| { status: 'invalid' }
-	| { status: 'occupied'; occupantId: number };
 
 // Moves a filament. If the target slot is taken, returns 'occupied' unless swap is true,
 // in which case the occupant takes the place of the moved filament.

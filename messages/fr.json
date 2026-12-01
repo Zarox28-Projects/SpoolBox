@@ -64,5 +64,19 @@
 	"err_core_needs_support": "Un centre de bobine nécessite un support de bobine",
 	"theme_light": "Clair",
 	"theme_dark": "Sombre",
-	"theme_system": "Système"
+	"theme_system": "Système",
+	"zone_ams": "X2D · AMS 2 Pro",
+	"zone_sh01": "Sovol SH01 (sécheur)",
+	"zone_storage": "Stockage",
+	"slot_label": "Emplacement {n}",
+	"slot_empty": "Dépose une bobine ici",
+	"storage_empty": "Aucune bobine en stockage. Glisses-en une ici ou ajoute un filament.",
+	"swap_title": "Échanger les bobines ?",
+	"swap_description": "{name} occupe déjà cet emplacement. Échanger les deux bobines ?",
+	"swap_confirm": "Échanger",
+	"move_failed": "Impossible de déplacer la bobine",
+	"low_stock": "Stock bas",
+	"edit": "Modifier",
+	"core_badge": "Centre",
+	"refill_badge": "Recharge"
 }

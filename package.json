@@ -58,6 +58,7 @@
 		"@fontsource-variable/bricolage-grotesque": "^5.3.0",
 		"pino": "^10.4.0",
 		"pino-pretty": "^13.2.0",
+		"svelte-dnd-action": "^0.9.81",
 		"sveltekit-superforms": "^3.1.0",
 		"zod": "^4.6.7"
 	}

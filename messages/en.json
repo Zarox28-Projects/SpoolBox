@@ -64,5 +64,19 @@
 	"err_core_needs_support": "A spool core needs a spool support",
 	"theme_light": "Light",
 	"theme_dark": "Dark",
-	"theme_system": "System"
+	"theme_system": "System",
+	"zone_ams": "X2D · AMS 2 Pro",
+	"zone_sh01": "Sovol SH01 (dryer)",
+	"zone_storage": "Storage",
+	"slot_label": "Slot {n}",
+	"slot_empty": "Drop a spool here",
+	"storage_empty": "No spool in storage. Drag one here or add a new filament.",
+	"swap_title": "Swap spools?",
+	"swap_description": "{name} is already in this slot. Swap the two spools?",
+	"swap_confirm": "Swap",
+	"move_failed": "Could not move the spool",
+	"low_stock": "Low stock",
+	"edit": "Edit",
+	"core_badge": "Core",
+	"refill_badge": "Refill"
 }

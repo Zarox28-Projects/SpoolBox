@@ -35,3 +35,9 @@ export interface ColorPreset {
 	name: string;
 	hex: string;
 }
+
+export type MoveResult =
+	| { status: 'moved' }
+	| { status: 'not-found' }
+	| { status: 'invalid' }
+	| { status: 'occupied'; occupantId: number };
