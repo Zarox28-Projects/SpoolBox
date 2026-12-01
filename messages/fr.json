@@ -61,5 +61,8 @@
 	"remaining_value": "{grams} g ({percent} %)",
 	"err_invalid_color": "Couleur invalide",
 	"err_invalid_date": "Date invalide",
-	"err_core_needs_support": "Un centre de bobine nécessite un support de bobine"
+	"err_core_needs_support": "Un centre de bobine nécessite un support de bobine",
+	"theme_light": "Clair",
+	"theme_dark": "Sombre",
+	"theme_system": "Système"
 }

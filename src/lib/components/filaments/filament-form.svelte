@@ -216,10 +216,15 @@
 				</Form.Field>
 			</div>
 
-			<Form.Field {form} name="hasCore" orientation="horizontal">
+			<Form.Field
+				{form}
+				name="hasCore"
+				orientation="horizontal"
+				class="items-center rounded-md border p-3"
+			>
 				<Form.Control>
 					{#snippet children({ props })}
-						<Field.Content>
+						<Field.Content class="gap-1">
 							<Form.Label>{m.has_core()}</Form.Label>
 							<Form.Description>{m.has_core_description()}</Form.Description>
 							<Form.FieldErrors />

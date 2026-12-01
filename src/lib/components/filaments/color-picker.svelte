@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Check } from '@lucide/svelte';
+	import { Check, Pipette } from '@lucide/svelte';
 
 	import { m } from '#lib/paraglide/messages.js';
 	import type { ColorPreset } from '#lib/types.js';
@@ -13,6 +13,9 @@
 	}: { colors: ColorPreset[]; hex: string; name: string; inputName: string } = $props();
 
 	const isSelected = (color: ColorPreset) => color.hex.toLowerCase() === hex.toLowerCase();
+	const selectedPreset = $derived(colors.find(isSelected));
+
+	const rainbow = 'conic-gradient(from 0deg, red, yellow, lime, cyan, blue, magenta, red)';
 
 	function select(color: ColorPreset) {
 		hex = color.hex;
@@ -22,32 +25,52 @@
 
 <input type="hidden" name={inputName} value={hex} />
 
-<div class="flex flex-wrap items-center gap-2" role="group" aria-label={m.color()}>
-	{#each colors as color (color.id)}
-		<button
-			type="button"
-			title={color.name}
-			aria-label={color.name}
-			aria-pressed={isSelected(color)}
-			onclick={() => select(color)}
-			style:background-color={color.hex}
+<div class="flex flex-col gap-3">
+	<div class="flex items-center gap-2 text-sm">
+		<span
+			class="size-5 rounded-full ring-1 ring-foreground/20 ring-inset"
+			style:background-color={hex}
+		></span>
+		<span class="font-medium">{selectedPreset?.name ?? m.color_custom()}</span>
+		<code class="text-xs text-muted-foreground uppercase">{hex}</code>
+	</div>
+
+	<div class="grid grid-cols-[repeat(auto-fill,2.5rem)] gap-2" role="group" aria-label={m.color()}>
+		{#each colors as color (color.id)}
+			<button
+				type="button"
+				title={color.name}
+				aria-label={color.name}
+				aria-pressed={isSelected(color)}
+				onclick={() => select(color)}
+				style:background-color={color.hex}
+				class={cn(
+					'flex size-10 items-center justify-center rounded-lg ring-1 ring-foreground/15 transition-transform ring-inset hover:scale-105',
+					isSelected(color) && 'scale-105 outline-2 outline-offset-2 outline-primary'
+				)}
+			>
+				{#if isSelected(color)}
+					<Check class="size-5 text-white mix-blend-difference" />
+				{/if}
+			</button>
+		{/each}
+
+		<label
+			title={m.color_custom()}
+			style:background={selectedPreset ? rainbow : hex}
 			class={cn(
-				'flex size-8 items-center justify-center rounded-full border border-border shadow-sm transition-transform hover:scale-110',
-				isSelected(color) && 'ring-2 ring-primary ring-offset-2 ring-offset-background'
+				'relative flex size-10 cursor-pointer items-center justify-center rounded-lg ring-1 ring-foreground/15 transition-transform ring-inset hover:scale-105',
+				!selectedPreset && 'scale-105 outline-2 outline-offset-2 outline-primary'
 			)}
 		>
-			{#if isSelected(color)}
-				<Check class="size-4 text-white mix-blend-difference" />
-			{/if}
-		</button>
-	{/each}
-
-	<input
-		type="color"
-		value={hex}
-		oninput={(event) => (hex = event.currentTarget.value)}
-		title={m.color_custom()}
-		aria-label={m.color_custom()}
-		class="size-8 cursor-pointer rounded-full border bg-transparent p-0"
-	/>
+			<Pipette class="size-5 text-white mix-blend-difference" />
+			<input
+				type="color"
+				value={hex}
+				oninput={(event) => (hex = event.currentTarget.value)}
+				aria-label={m.color_custom()}
+				class="absolute inset-0 size-full cursor-pointer opacity-0"
+			/>
+		</label>
+	</div>
 </div>

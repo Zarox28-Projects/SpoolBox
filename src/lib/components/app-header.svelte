@@ -1,11 +1,10 @@
 <script lang="ts">
-	import { Disc3, LayoutGrid, Moon, Plus, Settings, Sun } from '@lucide/svelte';
-	import { toggleMode } from 'mode-watcher';
+	import { Disc3, LayoutGrid, Plus, Settings } from '@lucide/svelte';
 
 	import { page } from '$app/state';
 
 	import LanguageSwitcher from '#lib/components/language-switcher.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
+	import ThemeSwitcher from '#lib/components/theme-switcher.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 	import { cn } from '#lib/utils.js';
 
@@ -54,18 +53,7 @@
 
 		<div class="flex items-center gap-2">
 			<LanguageSwitcher />
-			<Button
-				onclick={toggleMode}
-				variant="outline"
-				size="icon"
-				aria-label={m.toggle_theme()}
-				title={m.toggle_theme()}
-			>
-				<Sun class="size-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-				<Moon
-					class="absolute size-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0"
-				/>
-			</Button>
+			<ThemeSwitcher />
 		</div>
 	</div>
 </header>
