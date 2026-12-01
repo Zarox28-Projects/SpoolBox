@@ -1,7 +1,8 @@
 import { fail } from '@sveltejs/kit';
-import { superValidate } from 'sveltekit-superforms';
+import { setError, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
+import { m } from '#lib/paraglide/messages.js';
 import { brandInputSchema, lowStockSchema, supportInputSchema } from '#lib/schemas/catalog.js';
 import { createLogger } from '#lib/server/logger.js';
 import {
@@ -62,6 +63,8 @@ export const actions: Actions = {
 		if (!form.valid) return fail(400, { form });
 
 		const support = createSupport(form.data.name, form.data.weightG);
+		if (!support) return setError(form, 'name', m.err_name_taken());
+
 		log.info({ id: support.id, name: support.name }, 'Spool support created');
 		return { form };
 	},

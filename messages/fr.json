@@ -88,5 +88,6 @@
 	"err_slot_required": "Choisis un emplacement",
 	"err_slot_taken": "Cet emplacement est déjà occupé",
 	"zone_buffer": "Tampon",
-	"buffer_hint": "Les nouvelles bobines attendent ici que tu les places."
+	"buffer_hint": "Les nouvelles bobines attendent ici que tu les places.",
+	"err_name_taken": "Ce nom est déjà utilisé"
 }

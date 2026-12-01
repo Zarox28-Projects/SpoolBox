@@ -88,5 +88,6 @@
 	"err_slot_required": "Choose a slot",
 	"err_slot_taken": "This slot is already occupied",
 	"zone_buffer": "Buffer",
-	"buffer_hint": "New spools wait here until you place them."
+	"buffer_hint": "New spools wait here until you place them.",
+	"err_name_taken": "This name is already used"
 }

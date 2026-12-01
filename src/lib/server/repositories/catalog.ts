@@ -54,11 +54,17 @@ export function listSupports(): Support[] {
 		.map(toSupport);
 }
 
-export function createSupport(name: string, weightG: number): Support {
-	const result = db
-		.query('INSERT INTO spool_supports (name, weight_g) VALUES ($name, $weightG)')
-		.run({ name, weightG });
-	return { id: Number(result.lastInsertRowid), name, weightG };
+// Returns null when a support with the same name already exists (case-insensitive)
+export function createSupport(name: string, weightG: number): Support | null {
+	try {
+		const result = db
+			.query('INSERT INTO spool_supports (name, weight_g) VALUES ($name, $weightG)')
+			.run({ name, weightG });
+		return { id: Number(result.lastInsertRowid), name, weightG };
+	} catch (error) {
+		if (isUniqueError(error)) return null;
+		throw error;
+	}
 }
 
 export function updateSupport(id: number, name: string, weightG: number): boolean {
@@ -78,6 +84,10 @@ export function deleteSupport(id: number): DeleteResult {
 		if (isForeignKeyError(error)) return 'in-use';
 		throw error;
 	}
+}
+
+function isUniqueError(error: unknown): boolean {
+	return error instanceof Error && error.message.includes('UNIQUE');
 }
 
 // Color presets
