@@ -10,6 +10,10 @@
 	let { data }: PageProps = $props();
 </script>
 
+<svelte:head>
+	<title>{m.nav_board()} · Spoolbox</title>
+</svelte:head>
+
 <main class="mx-auto flex max-w-5xl flex-col gap-6 p-4 md:p-8">
 	<header class="flex items-center justify-between gap-4">
 		<h1 class="text-2xl font-semibold">{m.nav_board()}</h1>
@@ -19,5 +23,11 @@
 		</a>
 	</header>
 
-	<Board filaments={data.filaments} lowStockPercent={data.lowStockPercent} />
+	<Board
+		filaments={data.filaments}
+		lowStockPercent={data.lowStockPercent}
+		brands={data.brands}
+		supports={data.supports}
+		colors={data.colors}
+	/>
 </main>

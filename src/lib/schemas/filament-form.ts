@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { MATERIALS } from '#lib/constants.js';
+import { LOCATIONS, MATERIALS, SLOT_CAPACITY } from '#lib/constants.js';
 import { m } from '#lib/paraglide/messages.js';
 
 const text = (max: number) =>
@@ -29,7 +29,10 @@ export const filamentFormSchema = z
 		grossWeightG: z
 			.number({ error: () => m.err_invalid_number() })
 			.min(0, { error: () => m.err_invalid_number() })
-			.max(20_000, { error: () => m.err_invalid_number() })
+			.max(20_000, { error: () => m.err_invalid_number() }),
+		// Where the new spool goes ('buffer' = decide later); only used when adding a filament
+		location: z.enum(LOCATIONS).default('buffer'),
+		slot: z.string().default('')
 	})
 	.refine((value) => value.brand !== 'custom' || value.customBrand.length > 0, {
 		error: () => m.err_required(),
@@ -38,6 +41,15 @@ export const filamentFormSchema = z
 	.refine((value) => !value.hasCore || value.supportId !== 'none', {
 		error: () => m.err_core_needs_support(),
 		path: ['hasCore']
-	});
+	})
+	.refine(
+		(value) => {
+			const capacity = SLOT_CAPACITY[value.location];
+			if (capacity === 0) return true;
+			const slot = Number(value.slot);
+			return Number.isInteger(slot) && slot >= 1 && slot <= capacity;
+		},
+		{ error: () => m.err_slot_required(), path: ['slot'] }
+	);
 
 export type FilamentFormData = z.infer<typeof filamentFormSchema>;

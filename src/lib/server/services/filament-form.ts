@@ -1,5 +1,6 @@
+import { SLOT_CAPACITY } from '#lib/constants.js';
 import type { FilamentFormData } from '#lib/schemas/filament-form.js';
-import type { FilamentInput } from '#lib/schemas/filament.js';
+import type { FilamentInput, Placement } from '#lib/schemas/filament.js';
 
 import { getOrCreateBrand } from '../repositories/catalog.ts';
 
@@ -16,5 +17,12 @@ export function toFilamentInput(data: FilamentFormData): FilamentInput {
 		addedOn: data.addedOn,
 		initialWeightG: data.initialWeightG,
 		grossWeightG: data.grossWeightG
+	};
+}
+
+export function toPlacement(data: FilamentFormData): Placement {
+	return {
+		location: data.location,
+		slot: SLOT_CAPACITY[data.location] > 0 ? Number(data.slot) : null
 	};
 }

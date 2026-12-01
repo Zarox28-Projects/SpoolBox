@@ -46,6 +46,10 @@
 	const { form: lowStockData, enhance: lowStockEnhance } = lowStockForm;
 </script>
 
+<svelte:head>
+	<title>{m.settings_title()} · Spoolbox</title>
+</svelte:head>
+
 <main class="mx-auto flex max-w-2xl flex-col gap-6 p-4 md:p-8">
 	<header>
 		<h1 class="text-2xl font-semibold">{m.settings_title()}</h1>

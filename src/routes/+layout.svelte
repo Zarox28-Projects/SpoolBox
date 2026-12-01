@@ -13,6 +13,7 @@
 </script>
 
 <svelte:head>
+	<title>Spoolbox</title>
 	<link rel="icon" href={favicon} />
 </svelte:head>
 

@@ -40,17 +40,17 @@ CREATE TABLE filaments (
 	added_on         TEXT NOT NULL DEFAULT (date('now')),
 	initial_weight_g REAL NOT NULL DEFAULT 1000 CHECK (initial_weight_g > 0),
 	gross_weight_g   REAL NOT NULL CHECK (gross_weight_g >= 0),
-	location         TEXT NOT NULL DEFAULT 'storage' CHECK (location IN ('ams', 'sh01', 'storage')),
+	location         TEXT NOT NULL DEFAULT 'buffer' CHECK (location IN ('ams', 'sh01', 'storage', 'buffer')),
 	slot             INTEGER,
 	created_at       TEXT NOT NULL DEFAULT (datetime('now')),
 	updated_at       TEXT NOT NULL DEFAULT (datetime('now')),
 
 	CHECK (has_core = 0 OR support_id IS NOT NULL),
 	CHECK (
-		(location = 'storage' AND slot IS NULL) OR
-		(location = 'ams' AND slot BETWEEN 1 AND 4) OR
-		(location = 'sh01' AND slot BETWEEN 1 AND 2)
-	)
+			(location IN ('storage', 'buffer') AND slot IS NULL) OR
+			(location = 'ams' AND slot BETWEEN 1 AND 4) OR
+			(location = 'sh01' AND slot BETWEEN 1 AND 2)
+		)
 );
 
 -- One filament per physical slot

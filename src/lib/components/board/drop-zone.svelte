@@ -13,6 +13,7 @@
 		lowStockPercent,
 		emptyText,
 		onDrop,
+		onEdit,
 		class: className
 	}: {
 		placement: Placement;
@@ -20,6 +21,7 @@
 		lowStockPercent: number;
 		emptyText: string;
 		onDrop: (filamentId: number, target: Placement) => void;
+		onEdit: (filament: Filament) => void;
 		class?: string;
 	} = $props();
 
@@ -64,7 +66,7 @@
 	>
 		{#each zoneItems as filament (filament.id)}
 			<div animate:flip={{ duration: flipDurationMs }}>
-				<SpoolCard {filament} {lowStockPercent} />
+				<SpoolCard {filament} {lowStockPercent} {onEdit} />
 			</div>
 		{/each}
 	</div>

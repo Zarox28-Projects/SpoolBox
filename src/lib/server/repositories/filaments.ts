@@ -83,19 +83,22 @@ export function findBySlot(location: Filament['location'], slot: number): Filame
 	return row ? toFilament(row) : null;
 }
 
-// New filaments always start in storage
-export function createFilament(input: FilamentInput): Filament {
+// New filaments start in the buffer unless a placement is given
+export function createFilament(
+	input: FilamentInput,
+	placement: Placement = { location: 'buffer', slot: null }
+): Filament {
 	const result = db
 		.query(
 			`INSERT INTO filaments (
 				brand_id, material, line, color_name, color_hex, support_id,
-				has_core, added_on, initial_weight_g, gross_weight_g
+				has_core, added_on, initial_weight_g, gross_weight_g, location, slot
 			) VALUES (
 				$brandId, $material, $line, $colorName, $colorHex, $supportId,
-				$hasCore, $addedOn, $initialWeightG, $grossWeightG
+				$hasCore, $addedOn, $initialWeightG, $grossWeightG, $location, $slot
 			)`
 		)
-		.run(toParams(input));
+		.run({ ...toParams(input), location: placement.location, slot: placement.slot });
 
 	return getFilament(Number(result.lastInsertRowid))!;
 }

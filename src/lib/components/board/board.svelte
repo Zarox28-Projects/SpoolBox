@@ -1,18 +1,31 @@
 <script lang="ts">
-	import { Archive, Printer, Wind } from '@lucide/svelte';
+	import { Archive, Inbox, Printer, Wind } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
 	import { invalidateAll } from '$app/navigation';
 
 	import DropZone from '#lib/components/board/drop-zone.svelte';
+	import EditDialog from '#lib/components/board/edit-dialog.svelte';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { SLOT_CAPACITY, type Location } from '#lib/constants.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Placement } from '#lib/schemas/filament.js';
-	import type { Filament, MoveResult } from '#lib/types.js';
+	import type { Brand, ColorPreset, Filament, MoveResult, Support } from '#lib/types.js';
 
-	let { filaments, lowStockPercent }: { filaments: Filament[]; lowStockPercent: number } = $props();
+	let {
+		filaments,
+		lowStockPercent,
+		brands,
+		supports,
+		colors
+	}: {
+		filaments: Filament[];
+		lowStockPercent: number;
+		brands: Brand[];
+		supports: Support[];
+		colors: ColorPreset[];
+	} = $props();
 
 	const EMPTY: Filament[] = [];
 	const slotsOf = (location: Location) =>
@@ -40,6 +53,12 @@
 		return filament ? `${filament.brandName} ${filament.material} ${filament.colorName}` : '';
 	};
 
+	// The spool being edited in the dialog; closes by itself if the spool is deleted
+	let editing = $state<Filament | null>(null);
+	$effect(() => {
+		if (editing && !filaments.some((filament) => filament.id === editing?.id)) editing = null;
+	});
+
 	// A drop on an occupied slot waits here for the user's confirmation
 	let pending = $state<{ id: number; target: Placement; occupantName: string } | null>(null);
 
@@ -66,7 +85,7 @@
 
 	function handleDrop(id: number, target: Placement) {
 		const current = filaments.find((filament) => filament.id === id);
-		// Dropped back where it was (or reordered inside storage): nothing to save
+		// Dropped back where it was (or reordered inside a zone): nothing to save
 		if (current && current.location === target.location && current.slot === target.slot) return;
 		void requestMove(id, target);
 	}
@@ -86,11 +105,32 @@
 
 	const sectionClass = 'flex flex-col gap-3 rounded-2xl border bg-muted/30 p-4';
 	const headingClass = 'flex items-center gap-2 text-lg font-semibold';
+	const openEdit = (filament: Filament) => (editing = filament);
 </script>
 
 <div class="flex flex-col gap-6">
+	{#if count('buffer') > 0}
+		<section class="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4">
+			<h2 class={headingClass}>
+				<Inbox class="size-5 text-primary" />
+				{m.zone_buffer()}
+				<Badge>{count('buffer')}</Badge>
+			</h2>
+			<p class="-mt-1 text-sm text-muted-foreground">{m.buffer_hint()}</p>
+			<DropZone
+				placement={{ location: 'buffer', slot: null }}
+				items={itemsFor('buffer')}
+				{lowStockPercent}
+				emptyText={m.buffer_hint()}
+				onDrop={handleDrop}
+				onEdit={openEdit}
+				class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
+			/>
+		</section>
+	{/if}
+
 	<div class="grid gap-6 lg:grid-cols-3">
-		<section class={`${sectionClass} lg:col-span-2`}>
+		<section class="{sectionClass} lg:col-span-2">
 			<h2 class={headingClass}>
 				<Printer class="size-5 text-primary" />
 				{m.zone_ams()}
@@ -108,6 +148,7 @@
 							{lowStockPercent}
 							emptyText={m.slot_empty()}
 							onDrop={handleDrop}
+							onEdit={openEdit}
 							class="flex flex-col gap-2"
 						/>
 					</div>
@@ -133,6 +174,7 @@
 							{lowStockPercent}
 							emptyText={m.slot_empty()}
 							onDrop={handleDrop}
+							onEdit={openEdit}
 							class="flex flex-col gap-2"
 						/>
 					</div>
@@ -153,10 +195,13 @@
 			{lowStockPercent}
 			emptyText={m.storage_empty()}
 			onDrop={handleDrop}
+			onEdit={openEdit}
 			class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
 		/>
 	</section>
 </div>
+
+<EditDialog bind:filament={editing} {brands} {supports} {colors} />
 
 <AlertDialog.Root
 	open={pending !== null}

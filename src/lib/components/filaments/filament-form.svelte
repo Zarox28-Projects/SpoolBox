@@ -5,14 +5,13 @@
 
 	import ColorPicker from '#lib/components/filaments/color-picker.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Field from '#lib/components/ui/field/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
 	import * as Select from '#lib/components/ui/select/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
-	import { MATERIALS } from '#lib/constants.js';
+	import { MATERIALS, SLOT_CAPACITY } from '#lib/constants.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { filamentFormSchema } from '#lib/schemas/filament-form.js';
 	import type { Brand, ColorPreset, Support } from '#lib/types.js';
@@ -21,16 +20,22 @@
 		initialForm,
 		action,
 		mode,
+		filamentId,
 		brands,
 		supports,
-		colors
+		colors,
+		occupiedSlots = [],
+		onSuccess
 	}: {
 		initialForm: SuperValidated<Infer<typeof filamentFormSchema>>;
 		action: string;
 		mode: 'create' | 'edit';
+		filamentId?: number;
 		brands: Brand[];
 		supports: Support[];
 		colors: ColorPreset[];
+		occupiedSlots?: { location: string; slot: number }[];
+		onSuccess?: () => void;
 	} = $props();
 
 	// svelte-ignore state_referenced_locally
@@ -38,7 +43,9 @@
 		validators: zod4Client(filamentFormSchema),
 		resetForm: mode === 'create',
 		onUpdated: ({ form }) => {
-			if (form.valid) toast.success(mode === 'create' ? m.filament_created() : m.saved());
+			if (!form.valid) return;
+			toast.success(mode === 'create' ? m.filament_created() : m.saved());
+			onSuccess?.();
 		}
 	});
 	const { form: formData, enhance } = form;
@@ -55,6 +62,41 @@
 		}))
 	]);
 	const materialItems = MATERIALS.map((material) => ({ value: material, label: material }));
+	const locationItems = $derived([
+		{ value: 'buffer', label: m.loc_buffer() },
+		{ value: 'ams', label: m.zone_ams() },
+		{ value: 'storage', label: m.zone_storage() },
+		{ value: 'sh01', label: m.zone_sh01() }
+	]);
+
+	// Slots of the chosen device, with the occupied ones disabled
+	const slotCapacity = $derived(SLOT_CAPACITY[$formData.location]);
+	const slotItems = $derived(
+		Array.from({ length: slotCapacity }, (_, index) => {
+			const n = index + 1;
+			const taken = occupiedSlots.some(
+				(occupied) => occupied.location === $formData.location && occupied.slot === n
+			);
+			return {
+				value: String(n),
+				label: taken ? m.slot_option_taken({ n }) : m.slot_label({ n }),
+				disabled: taken
+			};
+		})
+	);
+
+	// Pick the first free slot when the location changes
+	$effect(() => {
+		if (mode !== 'create') return;
+		if (slotCapacity === 0) {
+			if ($formData.slot !== '') $formData.slot = '';
+			return;
+		}
+		const current = slotItems.find((item) => item.value === $formData.slot);
+		if (!current || current.disabled) {
+			$formData.slot = slotItems.find((item) => !item.disabled)?.value ?? '';
+		}
+	});
 
 	// Remaining filament = weighing minus the weight of the selected support
 	const supportWeight = $derived(
@@ -73,224 +115,285 @@
 	});
 </script>
 
-<form method="POST" {action} use:enhance>
-	<Card.Root>
-		<Card.Content class="flex flex-col gap-6">
-			<div class="grid gap-4 sm:grid-cols-2">
-				<Form.Field {form} name="brand">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.brand()}</Form.Label>
-							<Select.Root
-								type="single"
-								items={brandItems}
-								bind:value={$formData.brand}
-								name={props.name}
-							>
-								<Select.Trigger {...props} class="w-full">
-									<Select.Value placeholder={m.brand_select_placeholder()} />
-								</Select.Trigger>
-								<Select.Content>
-									{#each brandItems as item (item.value)}
-										<Select.Item value={item.value} label={item.label}>{item.label}</Select.Item>
-									{/each}
-								</Select.Content>
-							</Select.Root>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
+{#snippet optionalTag()}
+	<span class="font-normal text-muted-foreground">({m.optional()})</span>
+{/snippet}
 
-				{#if $formData.brand === 'custom'}
-					<Form.Field {form} name="customBrand">
-						<Form.Control>
-							{#snippet children({ props })}
-								<Form.Label>{m.custom_brand_name()}</Form.Label>
-								<Input {...props} bind:value={$formData.customBrand} autocomplete="off" />
-							{/snippet}
-						</Form.Control>
-						<Form.FieldErrors />
-					</Form.Field>
-				{/if}
+<form method="POST" {action} use:enhance class="flex flex-col gap-6">
+	{#if filamentId !== undefined}
+		<input type="hidden" name="id" value={filamentId} />
+	{/if}
 
-				<Form.Field {form} name="material">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.material()}</Form.Label>
-							<Select.Root
-								type="single"
-								items={materialItems}
-								bind:value={$formData.material}
-								name={props.name}
-							>
-								<Select.Trigger {...props} class="w-full">
-									<Select.Value />
-								</Select.Trigger>
-								<Select.Content>
-									{#each materialItems as item (item.value)}
-										<Select.Item value={item.value} label={item.label}>{item.label}</Select.Item>
-									{/each}
-								</Select.Content>
-							</Select.Root>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
+	<div class="grid gap-4 sm:grid-cols-2">
+		<Form.Field {form} name="brand">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.brand()}</Form.Label>
+					<Select.Root
+						type="single"
+						items={brandItems}
+						bind:value={$formData.brand}
+						name={props.name}
+					>
+						<Select.Trigger {...props} class="w-full">
+							<Select.Value placeholder={m.brand_select_placeholder()} />
+						</Select.Trigger>
+						<Select.Content>
+							{#each brandItems as item (item.value)}
+								<Select.Item value={item.value} label={item.label}>{item.label}</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
 
-				<Form.Field {form} name="line">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.line()}</Form.Label>
-							<Input
-								{...props}
-								bind:value={$formData.line}
-								placeholder={m.line_placeholder()}
-								autocomplete="off"
-							/>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
-			</div>
-
-			<div class="flex flex-col gap-4">
-				<Form.Field {form} name="colorHex">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.color()}</Form.Label>
-							<ColorPicker
-								{colors}
-								inputName={props.name}
-								bind:hex={$formData.colorHex}
-								bind:name={$formData.colorName}
-							/>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
-
-				<Form.Field {form} name="colorName">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.color_name()}</Form.Label>
-							<Input {...props} bind:value={$formData.colorName} autocomplete="off" />
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
-			</div>
-
-			<div class="grid gap-4 sm:grid-cols-2">
-				<Form.Field {form} name="supportId">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.support()}</Form.Label>
-							<Select.Root
-								type="single"
-								items={supportItems}
-								bind:value={$formData.supportId}
-								name={props.name}
-							>
-								<Select.Trigger {...props} class="w-full">
-									<Select.Value />
-								</Select.Trigger>
-								<Select.Content>
-									{#each supportItems as item (item.value)}
-										<Select.Item value={item.value} label={item.label}>{item.label}</Select.Item>
-									{/each}
-								</Select.Content>
-							</Select.Root>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
-
-				<Form.Field {form} name="addedOn">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.added_on()}</Form.Label>
-							<Input {...props} type="date" bind:value={$formData.addedOn} />
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
-			</div>
-
-			<Form.Field
-				{form}
-				name="hasCore"
-				orientation="horizontal"
-				class="items-center rounded-md border p-3"
-			>
+		{#if $formData.brand === 'custom'}
+			<Form.Field {form} name="customBrand">
 				<Form.Control>
 					{#snippet children({ props })}
-						<Field.Content class="gap-1">
-							<Form.Label>{m.has_core()}</Form.Label>
-							<Form.Description>{m.has_core_description()}</Form.Description>
-							<Form.FieldErrors />
-						</Field.Content>
-						<Switch
-							{...props}
-							bind:checked={$formData.hasCore}
-							disabled={$formData.supportId === 'none'}
-						/>
+						<Form.Label>{m.custom_brand_name()}</Form.Label>
+						<Input {...props} bind:value={$formData.customBrand} autocomplete="off" />
 					{/snippet}
 				</Form.Control>
+				<Form.FieldErrors />
+			</Form.Field>
+		{/if}
+
+		<Form.Field {form} name="material">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.material()}</Form.Label>
+					<Select.Root
+						type="single"
+						items={materialItems}
+						bind:value={$formData.material}
+						name={props.name}
+					>
+						<Select.Trigger {...props} class="w-full">
+							<Select.Value />
+						</Select.Trigger>
+						<Select.Content>
+							{#each materialItems as item (item.value)}
+								<Select.Item value={item.value} label={item.label}>{item.label}</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
+
+		<Form.Field {form} name="line">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.line()} {@render optionalTag()}</Form.Label>
+					<Input
+						{...props}
+						bind:value={$formData.line}
+						placeholder={m.line_placeholder()}
+						autocomplete="off"
+					/>
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
+	</div>
+
+	<div class="flex flex-col gap-4">
+		<Form.Field {form} name="colorHex">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.color()}</Form.Label>
+					<ColorPicker
+						{colors}
+						inputName={props.name}
+						bind:hex={$formData.colorHex}
+						bind:name={$formData.colorName}
+					/>
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
+
+		<Form.Field {form} name="colorName">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.color_name()}</Form.Label>
+					<Input {...props} bind:value={$formData.colorName} autocomplete="off" />
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
+	</div>
+
+	<div class="grid gap-4 sm:grid-cols-2">
+		<Form.Field {form} name="supportId">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.support()} {@render optionalTag()}</Form.Label>
+					<Select.Root
+						type="single"
+						items={supportItems}
+						bind:value={$formData.supportId}
+						name={props.name}
+					>
+						<Select.Trigger {...props} class="w-full">
+							<Select.Value />
+						</Select.Trigger>
+						<Select.Content>
+							{#each supportItems as item (item.value)}
+								<Select.Item value={item.value} label={item.label}>{item.label}</Select.Item>
+							{/each}
+						</Select.Content>
+					</Select.Root>
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
+
+		<Form.Field {form} name="addedOn">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.added_on()}</Form.Label>
+					<Input {...props} type="date" bind:value={$formData.addedOn} />
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
+	</div>
+
+	<Form.Field
+		{form}
+		name="hasCore"
+		orientation="horizontal"
+		class="items-center rounded-md border p-3"
+	>
+		<Form.Control>
+			{#snippet children({ props })}
+				<Field.Content class="gap-1">
+					<Form.Label>{m.has_core()} {@render optionalTag()}</Form.Label>
+					<Form.Description>{m.has_core_description()}</Form.Description>
+					<Form.FieldErrors />
+				</Field.Content>
+				<Switch
+					{...props}
+					bind:checked={$formData.hasCore}
+					disabled={$formData.supportId === 'none'}
+				/>
+			{/snippet}
+		</Form.Control>
+	</Form.Field>
+
+	{#if mode === 'create'}
+		<div class="grid gap-4 sm:grid-cols-2">
+			<Form.Field {form} name="location">
+				<Form.Control>
+					{#snippet children({ props })}
+						<Form.Label>{m.location()} {@render optionalTag()}</Form.Label>
+						<Select.Root
+							type="single"
+							items={locationItems}
+							bind:value={$formData.location}
+							name={props.name}
+						>
+							<Select.Trigger {...props} class="w-full">
+								<Select.Value />
+							</Select.Trigger>
+							<Select.Content>
+								{#each locationItems as item (item.value)}
+									<Select.Item value={item.value} label={item.label}>{item.label}</Select.Item>
+								{/each}
+							</Select.Content>
+						</Select.Root>
+					{/snippet}
+				</Form.Control>
+				<Form.Description>{m.location_hint()}</Form.Description>
+				<Form.FieldErrors />
 			</Form.Field>
 
-			<div class="grid gap-4 sm:grid-cols-2">
-				<Form.Field {form} name="initialWeightG">
+			{#if slotCapacity > 0}
+				<Form.Field {form} name="slot">
 					<Form.Control>
 						{#snippet children({ props })}
-							<Form.Label>{m.initial_weight()}</Form.Label>
-							<Input
-								{...props}
-								type="number"
-								min="1"
-								step="1"
-								bind:value={$formData.initialWeightG}
-								onfocus={(event) => event.currentTarget.select()}
-							/>
+							<Form.Label>{m.slot()}</Form.Label>
+							<Select.Root
+								type="single"
+								items={slotItems}
+								bind:value={$formData.slot}
+								name={props.name}
+							>
+								<Select.Trigger {...props} class="w-full">
+									<Select.Value />
+								</Select.Trigger>
+								<Select.Content>
+									{#each slotItems as item (item.value)}
+										<Select.Item value={item.value} label={item.label} disabled={item.disabled}>
+											{item.label}
+										</Select.Item>
+									{/each}
+								</Select.Content>
+							</Select.Root>
 						{/snippet}
 					</Form.Control>
 					<Form.FieldErrors />
 				</Form.Field>
+			{/if}
+		</div>
+	{/if}
 
-				<Form.Field {form} name="grossWeightG">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.gross_weight()}</Form.Label>
-							<Input
-								{...props}
-								type="number"
-								min="0"
-								step="0.1"
-								bind:value={$formData.grossWeightG}
-								onfocus={(event) => event.currentTarget.select()}
-							/>
-						{/snippet}
-					</Form.Control>
-					<Form.Description>{m.gross_weight_hint()}</Form.Description>
-					<Form.FieldErrors />
-				</Form.Field>
-			</div>
+	<div class="grid gap-4 sm:grid-cols-2">
+		<Form.Field {form} name="initialWeightG">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.initial_weight()}</Form.Label>
+					<Input
+						{...props}
+						type="number"
+						min="1"
+						step="1"
+						bind:value={$formData.initialWeightG}
+						onfocus={(event) => event.currentTarget.select()}
+					/>
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
 
-			<div class="flex flex-col gap-2 rounded-md border p-3">
-				<div class="flex items-center justify-between text-sm">
-					<span class="text-muted-foreground">{m.remaining()}</span>
-					<span class="font-medium">
-						{m.remaining_value({
-							grams: Math.round(remainingG),
-							percent: Math.round(remainingPct)
-						})}
-					</span>
-				</div>
-				<Progress value={remainingPct} />
-			</div>
-		</Card.Content>
+		<Form.Field {form} name="grossWeightG">
+			<Form.Control>
+				{#snippet children({ props })}
+					<Form.Label>{m.gross_weight()}</Form.Label>
+					<Input
+						{...props}
+						type="number"
+						min="0"
+						step="0.1"
+						bind:value={$formData.grossWeightG}
+						onfocus={(event) => event.currentTarget.select()}
+					/>
+				{/snippet}
+			</Form.Control>
+			<Form.Description>{m.gross_weight_hint()}</Form.Description>
+			<Form.FieldErrors />
+		</Form.Field>
+	</div>
 
-		<Card.Footer class="justify-end">
-			<Button type="submit">{mode === 'create' ? m.add() : m.save()}</Button>
-		</Card.Footer>
-	</Card.Root>
+	<div class="flex flex-col gap-2 rounded-md border p-3">
+		<div class="flex items-center justify-between text-sm">
+			<span class="text-muted-foreground">{m.remaining()}</span>
+			<span class="font-medium">
+				{m.remaining_value({
+					grams: Math.round(remainingG),
+					percent: Math.round(remainingPct)
+				})}
+			</span>
+		</div>
+		<Progress value={remainingPct} />
+	</div>
+
+	<div class="flex justify-end">
+		<Button type="submit">{mode === 'create' ? m.add() : m.save()}</Button>
+	</div>
 </form>
