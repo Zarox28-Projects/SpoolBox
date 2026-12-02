@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Disc3, LayoutGrid, Plus, Settings } from '@lucide/svelte';
+	import { Disc3, LayoutGrid, List, Plus, Settings } from '@lucide/svelte';
 
 	import { page } from '$app/state';
 
@@ -10,12 +10,17 @@
 
 	const links = [
 		{ href: '/', label: () => m.nav_board(), icon: LayoutGrid },
+		{ href: '/filaments', label: () => m.nav_filaments(), icon: List },
 		{ href: '/filaments/new', label: () => m.nav_add(), icon: Plus },
 		{ href: '/settings', label: () => m.nav_settings(), icon: Settings }
 	];
 
+	// Pages with sub-pages must match exactly, otherwise "/filaments" would also light up on
+	// "/filaments/new"
+	const exactMatch = new Set(['/', '/filaments']);
+
 	function isActive(href: string) {
-		return href === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(href);
+		return exactMatch.has(href) ? page.url.pathname === href : page.url.pathname.startsWith(href);
 	}
 </script>
 

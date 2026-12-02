@@ -21,6 +21,8 @@
 		action,
 		mode,
 		filamentId,
+		formId,
+		showSubmit = true,
 		brands,
 		supports,
 		colors,
@@ -31,6 +33,8 @@
 		action: string;
 		mode: 'create' | 'edit';
 		filamentId?: number;
+		formId?: string;
+		showSubmit?: boolean;
 		brands: Brand[];
 		supports: Support[];
 		colors: ColorPreset[];
@@ -119,7 +123,7 @@
 	<span class="font-normal text-muted-foreground">({m.optional()})</span>
 {/snippet}
 
-<form novalidate method="POST" {action} use:enhance class="flex flex-col gap-6">
+<form novalidate method="POST" {action} use:enhance class="flex flex-col gap-6" id={formId}>
 	{#if filamentId !== undefined}
 		<input type="hidden" name="id" value={filamentId} />
 	{/if}
@@ -393,7 +397,9 @@
 		<Progress value={remainingPct} />
 	</div>
 
-	<div class="flex justify-end">
-		<Button type="submit">{mode === 'create' ? m.add() : m.save()}</Button>
-	</div>
+	{#if showSubmit}
+		<div class="flex justify-end">
+			<Button type="submit">{mode === 'create' ? m.add() : m.save()}</Button>
+		</div>
+	{/if}
 </form>

@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Check, Pipette } from '@lucide/svelte';
 
+	import { colorLabel } from '#lib/color-names.js';
 	import { isLight } from '#lib/color.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { ColorPreset } from '#lib/types.js';
@@ -18,9 +19,10 @@
 
 	const rainbow = 'conic-gradient(from 0deg, red, yellow, lime, cyan, blue, magenta, red)';
 
+	// Picking a swatch fills the color name in the current language
 	function select(color: ColorPreset) {
 		hex = color.hex;
-		name = color.name;
+		name = colorLabel(color.name);
 	}
 </script>
 
@@ -32,7 +34,9 @@
 			class="size-5 rounded-full ring-1 ring-foreground/20 ring-inset"
 			style:background-color={hex}
 		></span>
-		<span class="font-medium">{selectedPreset?.name ?? m.color_custom()}</span>
+		<span class="font-medium">
+			{selectedPreset ? colorLabel(selectedPreset.name) : m.color_custom()}
+		</span>
 		<code class="text-xs text-muted-foreground uppercase">{hex}</code>
 	</div>
 
@@ -40,8 +44,8 @@
 		{#each colors as color (color.id)}
 			<button
 				type="button"
-				title={color.name}
-				aria-label={color.name}
+				title={colorLabel(color.name)}
+				aria-label={colorLabel(color.name)}
 				aria-pressed={isSelected(color)}
 				onclick={() => select(color)}
 				style:background-color={color.hex}

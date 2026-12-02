@@ -4,6 +4,7 @@
 
 	import FilamentForm from '#lib/components/filaments/filament-form.svelte';
 	import DeleteConfirm from '#lib/components/settings/delete-confirm.svelte';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { filamentFormSchema } from '#lib/schemas/filament-form.js';
@@ -20,6 +21,9 @@
 		supports: Support[];
 		colors: ColorPreset[];
 	} = $props();
+
+	// Links the Save button, placed outside the form, to the form itself
+	const FORM_ID = 'edit-filament-form';
 
 	const label = $derived(
 		filament ? `${filament.brandName} ${filament.material} ${filament.colorName}` : ''
@@ -68,6 +72,8 @@
 					action="?/save"
 					mode="edit"
 					filamentId={filament.id}
+					formId={FORM_ID}
+					showSubmit={false}
 					{brands}
 					{supports}
 					{colors}
@@ -75,8 +81,9 @@
 				/>
 			{/key}
 
-			<div class="border-t pt-4">
-				<DeleteConfirm action="?/delete" id={filament.id} name={label} />
+			<div class="flex items-center justify-between gap-2 border-t pt-4">
+				<DeleteConfirm action="?/delete" id={filament.id} name={label} size="default" />
+				<Button type="submit" form={FORM_ID}>{m.save()}</Button>
 			</div>
 		{/if}
 	</Dialog.Content>

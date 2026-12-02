@@ -11,7 +11,12 @@
 	// Derived from enhance itself, so it cannot drift from the framework's type
 	type SubmitFunction = NonNullable<Parameters<typeof enhance>[1]>;
 
-	let { action, id, name }: { action: string; id: number; name: string } = $props();
+	let {
+		action,
+		id,
+		name,
+		size = 'sm'
+	}: { action: string; id: number; name: string; size?: 'sm' | 'default' } = $props();
 
 	let form: HTMLFormElement | undefined = $state();
 
@@ -34,7 +39,7 @@
 <AlertDialog.Root>
 	<AlertDialog.Trigger
 		class={cn(
-			buttonVariants({ variant: 'outline', size: 'sm' }),
+			buttonVariants({ variant: 'outline', size }),
 			'border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive'
 		)}
 	>
