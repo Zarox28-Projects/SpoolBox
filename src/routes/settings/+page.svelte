@@ -65,7 +65,7 @@
 			<Card.Description>{m.brands_description()}</Card.Description>
 		</Card.Header>
 		<Card.Content class="flex flex-col gap-4">
-			<form method="POST" action="?/createBrand" use:brandEnhance>
+			<form novalidate method="POST" action="?/createBrand" use:brandEnhance>
 				<Form.Field form={brandForm} name="name">
 					<Form.Control>
 						{#snippet children({ props })}
@@ -108,7 +108,13 @@
 			<Card.Description>{m.supports_description()}</Card.Description>
 		</Card.Header>
 		<Card.Content class="flex flex-col gap-4">
-			<form method="POST" action="?/createSupport" use:supportEnhance class="flex flex-col gap-4">
+			<form
+				novalidate
+				method="POST"
+				action="?/createSupport"
+				use:supportEnhance
+				class="flex flex-col gap-4"
+			>
 				<div class="grid gap-4 sm:grid-cols-[1fr_10rem]">
 					<Form.Field form={supportForm} name="name">
 						<Form.Control>
@@ -169,7 +175,7 @@
 			<Card.Description>{m.alerts_description()}</Card.Description>
 		</Card.Header>
 		<Card.Content>
-			<form method="POST" action="?/lowStock" use:lowStockEnhance>
+			<form novalidate method="POST" action="?/lowStock" use:lowStockEnhance>
 				<Form.Field form={lowStockForm} name="percent">
 					<Form.Control>
 						{#snippet children({ props })}

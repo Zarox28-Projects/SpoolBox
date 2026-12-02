@@ -119,7 +119,7 @@
 	<span class="font-normal text-muted-foreground">({m.optional()})</span>
 {/snippet}
 
-<form method="POST" {action} use:enhance class="flex flex-col gap-6">
+<form novalidate method="POST" {action} use:enhance class="flex flex-col gap-6">
 	{#if filamentId !== undefined}
 		<input type="hidden" name="id" value={filamentId} />
 	{/if}
