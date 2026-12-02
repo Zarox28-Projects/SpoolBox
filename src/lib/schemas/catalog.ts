@@ -17,7 +17,7 @@ export const supportInputSchema = z.object({
 	name: requiredText(50),
 	weightG: z
 		.number({ error: () => m.err_invalid_number() })
-		.min(0, { error: () => m.err_weight_range({ max: 1000 }) })
+		.positive({ error: () => m.err_weight_range({ max: 1000 }) })
 		.max(1000, { error: () => m.err_weight_range({ max: 1000 }) })
 });
 

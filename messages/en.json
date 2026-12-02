@@ -25,7 +25,7 @@
 	"err_required": "This field is required",
 	"err_too_long": "Too long (max {max} characters)",
 	"err_invalid_number": "Enter a valid number",
-	"err_weight_range": "Weight must be between 0 and {max} g",
+	"err_weight_range": "Enter a weight greater than 0 and up to {max} g",
 	"err_percent_range": "Enter a whole number between 1 and 99",
 	"language": "Language",
 	"nav_settings": "Settings",

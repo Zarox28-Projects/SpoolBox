@@ -43,7 +43,8 @@
 	}
 </script>
 
-<div class="relative">
+<!-- The wrapper and the zone both grow, so every zone fills its grid cell -->
+<div class="relative flex flex-1 flex-col">
 	{#if zoneItems.length === 0}
 		<div
 			class="pointer-events-none absolute inset-0 grid place-items-center p-2 text-center text-xs text-muted-foreground"
@@ -62,7 +63,10 @@
 		}}
 		onconsider={handleConsider}
 		onfinalize={handleFinalize}
-		class={cn('min-h-24 rounded-xl border-2 border-dashed p-1.5 transition-colors', className)}
+		class={cn(
+			'min-h-[6.5rem] flex-1 rounded-xl border-2 border-dashed p-1.5 transition-colors',
+			className
+		)}
 	>
 		{#each zoneItems as filament (filament.id)}
 			<div animate:flip={{ duration: flipDurationMs }}>

@@ -7,7 +7,7 @@ CREATE TABLE brands (
 CREATE TABLE spool_supports (
 	id       INTEGER PRIMARY KEY,
 	name     TEXT NOT NULL UNIQUE COLLATE NOCASE,
-	weight_g REAL NOT NULL CHECK (weight_g >= 0)
+	weight_g REAL NOT NULL CHECK (weight_g > 0)
 );
 
 CREATE TABLE color_presets (
