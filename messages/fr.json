@@ -155,5 +155,16 @@
 	"inventory_increase": "Augmenter la quantité",
 	"inventory_decrease": "Diminuer la quantité",
 	"decrease": "Diminuer",
-	"increase": "Augmenter"
+	"increase": "Augmenter",
+	"data_title": "Sauvegarde",
+	"data_description": "Exporte tes filaments, marques, supports et réglages dans un fichier, ou restaure-les depuis un fichier.",
+	"export_button": "Exporter",
+	"import_button": "Importer",
+	"import_invalid": "Ce fichier n'est pas une sauvegarde Spoolbox valide",
+	"import_failed": "L'import a échoué, tes données n'ont pas changé",
+	"import_done": "Données importées",
+	"import_confirm_title": "Remplacer toutes tes données ?",
+	"import_file_summary": "Sauvegarde du {date} : {filaments} filaments, {brands} marques, {supports} supports de bobine.",
+	"import_confirm_description": "Cela remplace tes {filaments} filaments, {brands} marques et {supports} supports de bobine actuels. C'est irréversible : exporte d'abord en cas de doute.",
+	"import_confirm_action": "Importer et remplacer"
 }

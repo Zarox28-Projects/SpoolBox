@@ -155,5 +155,16 @@
 	"inventory_increase": "Increase quantity",
 	"inventory_decrease": "Decrease quantity",
 	"decrease": "Decrease",
-	"increase": "Increase"
+	"increase": "Increase",
+	"data_title": "Backup",
+	"data_description": "Export your filaments, brands, supports and settings to a file, or restore them from one.",
+	"export_button": "Export",
+	"import_button": "Import",
+	"import_invalid": "This file is not a valid Spoolbox backup",
+	"import_failed": "The import failed, your data is unchanged",
+	"import_done": "Data imported",
+	"import_confirm_title": "Replace all your data?",
+	"import_file_summary": "Backup from {date}: {filaments} filaments, {brands} brands, {supports} spool supports.",
+	"import_confirm_description": "This replaces your current {filaments} filaments, {brands} brands and {supports} spool supports. It cannot be undone, so export first if in doubt.",
+	"import_confirm_action": "Import and replace"
 }

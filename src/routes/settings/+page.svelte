@@ -4,6 +4,7 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
+	import DataCard from '#lib/components/settings/data-card.svelte';
 	import DeleteConfirm from '#lib/components/settings/delete-confirm.svelte';
 	import QuantityStepper from '#lib/components/settings/quantity-stepper.svelte';
 	import SupportRow from '#lib/components/settings/support-row.svelte';
@@ -236,4 +237,6 @@
 			</form>
 		</Card.Content>
 	</Card.Root>
+
+	<DataCard counts={data.counts} />
 </main>

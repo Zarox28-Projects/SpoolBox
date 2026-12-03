@@ -23,6 +23,7 @@ import {
 	setLowStockPercent,
 	setSupportQuantity
 } from '#lib/server/repositories/catalog.js';
+import { getDataCounts } from '#lib/server/services/backup.js';
 
 import type { Actions, PageServerLoad } from './$types';
 
@@ -39,7 +40,8 @@ export const load: PageServerLoad = async () => {
 		supportForm: await superValidate(zod4(supportInputSchema), { id: 'support' }),
 		lowStockForm: await superValidate({ percent: getLowStockPercent() }, zod4(lowStockSchema), {
 			id: 'low-stock'
-		})
+		}),
+		counts: getDataCounts()
 	};
 };
 
