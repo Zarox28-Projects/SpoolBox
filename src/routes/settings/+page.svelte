@@ -5,23 +5,21 @@
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
 	import DeleteConfirm from '#lib/components/settings/delete-confirm.svelte';
-	import SupportQuantity from '#lib/components/settings/support-quantity.svelte';
-	import { Badge } from '#lib/components/ui/badge/index.js';
+	import QuantityStepper from '#lib/components/settings/quantity-stepper.svelte';
+	import SupportRow from '#lib/components/settings/support-row.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import {
-		brandInputSchema,
-		coreTotalSchema,
-		lowStockSchema,
-		supportInputSchema
-	} from '#lib/schemas/catalog.js';
+	import { brandInputSchema, lowStockSchema, supportInputSchema } from '#lib/schemas/catalog.js';
 
 	import type { PageProps } from './$types';
 
 	let { data }: PageProps = $props();
+
+	// Writable derived: the "used / total" text follows the stepper at once
+	let coreTotal = $derived(data.coreInventory.total);
 
 	// svelte-ignore state_referenced_locally
 	const brandForm = superForm(data.brandForm, {
@@ -40,16 +38,6 @@
 		}
 	});
 	const { form: supportData, enhance: supportEnhance } = supportForm;
-
-	// svelte-ignore state_referenced_locally
-	const coresForm = superForm(data.coreForm, {
-		validators: zod4Client(coreTotalSchema),
-		resetForm: false,
-		onUpdated: ({ form }) => {
-			if (form.valid) toast.success(m.saved());
-		}
-	});
-	const { form: coresData, enhance: coresEnhance } = coresForm;
 
 	// svelte-ignore state_referenced_locally
 	const lowStockForm = superForm(data.lowStockForm, {
@@ -184,19 +172,7 @@
 
 			<ul class="divide-y rounded-md border">
 				{#each data.supports as support (support.id)}
-					<li class="flex items-center justify-between gap-3 px-3 py-2">
-						<span class="flex min-w-0 flex-wrap items-center gap-2">
-							<span class="truncate">{support.name}</span>
-							<Badge variant="secondary">{support.weightG} g</Badge>
-							<Badge variant="outline">
-								{m.inventory_used({ used: support.used, total: support.quantity })}
-							</Badge>
-						</span>
-						<span class="flex shrink-0 items-center gap-2">
-							<SupportQuantity {support} />
-							<DeleteConfirm action="?/deleteSupport" id={support.id} name={support.name} />
-						</span>
-					</li>
+					<SupportRow {support} />
 				{:else}
 					<li class="px-3 py-2 text-sm text-muted-foreground">{m.empty_list()}</li>
 				{/each}
@@ -212,32 +188,19 @@
 			</Card.Title>
 			<Card.Description>{m.cores_description()}</Card.Description>
 		</Card.Header>
-		<Card.Content class="flex flex-col gap-3">
-			<form method="POST" action="?/cores" use:coresEnhance novalidate>
-				<Form.Field form={coresForm} name="total">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.cores_total()}</Form.Label>
-							<div class="flex gap-2">
-								<Input
-									{...props}
-									type="number"
-									min="0"
-									max="999"
-									class="w-32"
-									bind:value={$coresData.total}
-									onfocus={(event) => event.currentTarget.select()}
-								/>
-								<Button type="submit">{m.save()}</Button>
-							</div>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
-			</form>
-			<p class="text-sm text-muted-foreground">
-				{m.inventory_used({ used: data.coreInventory.used, total: data.coreInventory.total })}
-			</p>
+		<Card.Content class="flex items-center justify-between gap-4">
+			<div class="flex flex-col gap-1">
+				<span class="text-sm font-medium">{m.cores_total()}</span>
+				<span class="text-sm text-muted-foreground">
+					{m.inventory_used({ used: data.coreInventory.used, total: coreTotal })}
+				</span>
+			</div>
+			<QuantityStepper
+				action="?/cores"
+				bind:value={coreTotal}
+				saved={data.coreInventory.total}
+				min={data.coreInventory.used}
+			/>
 		</Card.Content>
 	</Card.Root>
 

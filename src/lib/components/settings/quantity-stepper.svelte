@@ -6,22 +6,34 @@
 
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { m } from '#lib/paraglide/messages.js';
-	import type { Support } from '#lib/types.js';
 
 	// Derived from enhance itself, so it cannot drift from the framework's type
 	type SubmitFunction = NonNullable<Parameters<typeof enhance>[1]>;
 
-	let { support }: { support: Support } = $props();
+	let {
+		action,
+		value = $bindable(),
+		saved,
+		min = 0,
+		fields = {}
+	}: {
+		action: string;
+		// Shown immediately and shared with the parent, which can display it too
+		value: number;
+		// The value last saved on the server, restored if saving fails
+		saved: number;
+		// The number currently in use: the quantity cannot go below it
+		min?: number;
+		// Extra values posted with the quantity, such as the id of the item
+		fields?: Record<string, string | number>;
+	} = $props();
 
-	// Writable derived: shows the new quantity immediately, then follows the server value
-	let value = $derived(support.quantity);
 	let form: HTMLFormElement | undefined = $state();
 	let timer: ReturnType<typeof setTimeout> | undefined;
 
-	// Several clicks in a row are sent as a single request; the quantity cannot go below the
-	// number of supports in use
+	// Several clicks in a row are sent as a single request
 	function change(delta: number) {
-		value = Math.min(999, Math.max(support.used, value + delta));
+		value = Math.min(999, Math.max(min, value + delta));
 		clearTimeout(timer);
 		timer = setTimeout(() => form?.requestSubmit(), 400);
 	}
@@ -37,7 +49,7 @@
 						? m.err_quantity_below_usage()
 						: m.err_invalid_number()
 				);
-				value = support.quantity;
+				value = saved;
 				return;
 			}
 			await update({ reset: false });
@@ -47,36 +59,41 @@
 <form
 	bind:this={form}
 	method="POST"
-	action="?/quantity"
+	{action}
 	use:enhance={handleSubmit}
-	class="flex items-center gap-1"
+	class="inline-flex h-8 items-stretch overflow-hidden rounded-lg border border-input bg-transparent dark:bg-input/30"
 >
-	<input type="hidden" name="id" value={support.id} />
+	{#each Object.entries(fields) as [name, fieldValue] (name)}
+		<input type="hidden" {name} value={fieldValue} />
+	{/each}
 	<input type="hidden" name="quantity" {value} />
 
 	<Button
 		type="button"
-		variant="outline"
-		size="icon"
-		class="size-8"
+		variant="ghost"
+		class="h-full w-8 rounded-none"
 		onclick={() => change(-1)}
-		disabled={value <= support.used}
+		disabled={value <= min}
 		aria-label={m.inventory_decrease()}
 		title={m.inventory_decrease()}
 	>
-		<Minus class="size-3.5" />
+		<Minus class="size-4" />
 	</Button>
-	<span class="w-9 text-center text-sm tabular-nums" aria-live="polite">{value}</span>
+	<span
+		class="flex w-10 items-center justify-center border-x text-sm font-medium tabular-nums"
+		aria-live="polite"
+	>
+		{value}
+	</span>
 	<Button
 		type="button"
-		variant="outline"
-		size="icon"
-		class="size-8"
+		variant="ghost"
+		class="h-full w-8 rounded-none"
 		onclick={() => change(1)}
 		disabled={value >= 999}
 		aria-label={m.inventory_increase()}
 		title={m.inventory_increase()}
 	>
-		<Plus class="size-3.5" />
+		<Plus class="size-4" />
 	</Button>
 </form>

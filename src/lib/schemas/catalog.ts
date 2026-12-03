@@ -20,8 +20,6 @@ const quantity = () =>
 		.min(0, { error: () => m.err_invalid_number() })
 		.max(999, { error: () => m.err_invalid_number() });
 
-export const coreTotalSchema = z.object({ total: quantity() });
-
 // Plain form post (no Superforms), validated by the action itself
 export const quantityPostSchema = z.object({
 	id: z.coerce.number().int().positive(),

@@ -5,7 +5,6 @@ import { zod4 } from 'sveltekit-superforms/adapters';
 import { m } from '#lib/paraglide/messages.js';
 import {
 	brandInputSchema,
-	coreTotalSchema,
 	lowStockSchema,
 	quantityPostSchema,
 	supportInputSchema
@@ -38,9 +37,6 @@ export const load: PageServerLoad = async () => {
 		coreInventory,
 		brandForm: await superValidate(zod4(brandInputSchema), { id: 'brand' }),
 		supportForm: await superValidate(zod4(supportInputSchema), { id: 'support' }),
-		coreForm: await superValidate({ total: coreInventory.total }, zod4(coreTotalSchema), {
-			id: 'cores'
-		}),
 		lowStockForm: await superValidate({ percent: getLowStockPercent() }, zod4(lowStockSchema), {
 			id: 'low-stock'
 		})
@@ -108,15 +104,17 @@ export const actions: Actions = {
 	},
 
 	cores: async ({ request }) => {
-		const form = await superValidate(request, zod4(coreTotalSchema), { id: 'cores' });
-		if (!form.valid) return fail(400, { form });
+		const parsed = quantityPostSchema
+			.pick({ quantity: true })
+			.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) return fail(400, { error: 'invalid' });
 
-		if (setCoreTotal(form.data.total) === 'below-usage') {
-			return setError(form, 'total', m.err_quantity_below_usage());
+		if (setCoreTotal(parsed.data.quantity) === 'below-usage') {
+			return fail(409, { error: 'below-usage' });
 		}
 
-		log.info({ total: form.data.total }, 'Core total updated');
-		return { form };
+		log.info({ total: parsed.data.quantity }, 'Core total updated');
+		return { updated: true };
 	},
 
 	lowStock: async ({ request }) => {
