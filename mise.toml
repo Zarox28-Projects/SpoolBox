@@ -1,2 +1,3 @@
 [tools]
-lefthook = "latest"
+bun = "1.4.5"
+lefthook = "2.1.12"
