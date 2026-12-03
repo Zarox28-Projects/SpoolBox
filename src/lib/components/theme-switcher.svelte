@@ -2,8 +2,8 @@
 	import { Check, Monitor, Moon, Sun } from '@lucide/svelte';
 	import { setMode, userPrefersMode } from 'mode-watcher';
 
-	import { buttonVariants } from '#lib/components/ui/button/index.js';
-	import * as DropdownMenu from '#lib/components/ui/dropdown-menu/index.js';
+	import HoverMenuItem from '#lib/components/hover-menu-item.svelte';
+	import HoverMenu from '#lib/components/hover-menu.svelte';
 	import { m } from '#lib/paraglide/messages.js';
 
 	const options = [
@@ -13,24 +13,19 @@
 	] as const;
 </script>
 
-<DropdownMenu.Root>
-	<DropdownMenu.Trigger
-		class={buttonVariants({ variant: 'outline', size: 'icon' })}
-		aria-label={m.toggle_theme()}
-		title={m.toggle_theme()}
-	>
+<HoverMenu label={m.toggle_theme()} size="icon">
+	{#snippet trigger()}
 		<Sun class="size-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
 		<Moon class="absolute size-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
-	</DropdownMenu.Trigger>
-	<DropdownMenu.Content align="end">
-		{#each options as option (option.value)}
-			<DropdownMenu.Item onclick={() => setMode(option.value)}>
-				<option.icon />
-				{option.label()}
-				{#if userPrefersMode.current === option.value}
-					<Check class="ml-auto" />
-				{/if}
-			</DropdownMenu.Item>
-		{/each}
-	</DropdownMenu.Content>
-</DropdownMenu.Root>
+	{/snippet}
+
+	{#each options as option (option.value)}
+		<HoverMenuItem onclick={() => setMode(option.value)}>
+			<option.icon />
+			{option.label()}
+			{#if userPrefersMode.current === option.value}
+				<Check class="ml-auto" />
+			{/if}
+		</HoverMenuItem>
+	{/each}
+</HoverMenu>
