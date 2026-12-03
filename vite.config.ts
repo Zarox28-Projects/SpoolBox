@@ -22,5 +22,11 @@ export default defineConfig({
 			strategy: ['cookie', 'preferredLanguage', 'baseLocale']
 		})
 	],
-	server: { port: 3000 }
+	server: {
+		port: 3000,
+		allowedHosts: (Bun.env.ALLOWED_HOSTS ?? '')
+			.split(',')
+			.map((host) => host.trim())
+			.filter(Boolean)
+	}
 });

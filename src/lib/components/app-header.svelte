@@ -25,7 +25,7 @@
 </script>
 
 <header
-	class="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60"
+	class="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60"
 >
 	<div class="mx-auto flex h-14 max-w-5xl items-center gap-4 px-4">
 		<a href="/" class="flex items-center gap-2 font-semibold" aria-label="Spoolbox">
