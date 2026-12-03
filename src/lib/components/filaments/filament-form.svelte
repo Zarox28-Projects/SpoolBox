@@ -4,8 +4,9 @@
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
 	import ColorPicker from '#lib/components/filaments/color-picker.svelte';
+	import NumberStepper from '#lib/components/number-stepper.svelte';
+	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Field from '#lib/components/ui/field/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
@@ -281,29 +282,28 @@
 		</Form.Field>
 	</div>
 
-	<Form.Field
-		{form}
-		name="hasCore"
-		orientation="horizontal"
-		class="items-center rounded-md border p-3"
-	>
+	<Form.Field {form} name="hasCore" class="rounded-md border p-3">
 		<Form.Control>
 			{#snippet children({ props })}
-				<Field.Content class="gap-1">
-					<Form.Label>{m.has_core()} {@render optionalTag()}</Form.Label>
-					<Form.Description>
-						{m.has_core_description()}
-						{m.inventory_available({ count: coreFree })}
-					</Form.Description>
-					<Form.FieldErrors />
-				</Field.Content>
-				<Switch
-					{...props}
-					bind:checked={$formData.hasCore}
-					disabled={$formData.supportId === 'none' || (coreFree <= 0 && !current?.hasCore)}
-				/>
+				<div class="flex items-center justify-between gap-4">
+					<div class="flex min-w-0 flex-col gap-1">
+						<div class="flex flex-wrap items-center gap-2">
+							<Form.Label>{m.has_core()} {@render optionalTag()}</Form.Label>
+							<Badge variant={coreFree > 0 ? 'secondary' : 'outline'}>
+								{m.inventory_available({ count: coreFree })}
+							</Badge>
+						</div>
+						<Form.Description>{m.has_core_description()}</Form.Description>
+					</div>
+					<Switch
+						{...props}
+						bind:checked={$formData.hasCore}
+						disabled={$formData.supportId === 'none' || (coreFree <= 0 && !current?.hasCore)}
+					/>
+				</div>
 			{/snippet}
 		</Form.Control>
+		<Form.FieldErrors />
 	</Form.Field>
 
 	{#if mode === 'create'}
@@ -329,7 +329,6 @@
 						</Select.Root>
 					{/snippet}
 				</Form.Control>
-				<Form.Description>{m.location_hint()}</Form.Description>
 				<Form.FieldErrors />
 			</Form.Field>
 
@@ -363,54 +362,58 @@
 		</div>
 	{/if}
 
-	<div class="grid gap-4 sm:grid-cols-2">
-		<Form.Field {form} name="initialWeightG">
+	<div class="divide-y rounded-md border">
+		<Form.Field {form} name="initialWeightG" class="p-3">
 			<Form.Control>
 				{#snippet children({ props })}
-					<Form.Label>{m.initial_weight()}</Form.Label>
-					<Input
-						{...props}
-						type="number"
-						min="1"
-						step="1"
-						bind:value={$formData.initialWeightG}
-						onfocus={(event) => event.currentTarget.select()}
-					/>
+					<div class="flex items-center justify-between gap-4">
+						<Form.Label>{m.initial_weight()}</Form.Label>
+						<NumberStepper
+							{...props}
+							bind:value={$formData.initialWeightG}
+							min={1}
+							max={10000}
+							step={50}
+						/>
+					</div>
 				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
 		</Form.Field>
 
-		<Form.Field {form} name="grossWeightG">
+		<Form.Field {form} name="grossWeightG" class="p-3">
 			<Form.Control>
 				{#snippet children({ props })}
-					<Form.Label>{m.gross_weight()}</Form.Label>
-					<Input
-						{...props}
-						type="number"
-						min="0"
-						step="0.1"
-						bind:value={$formData.grossWeightG}
-						onfocus={(event) => event.currentTarget.select()}
-					/>
+					<div class="flex items-center justify-between gap-4">
+						<div class="flex min-w-0 flex-col gap-1">
+							<Form.Label>{m.gross_weight()}</Form.Label>
+							<Form.Description>{m.gross_weight_hint()}</Form.Description>
+						</div>
+						<NumberStepper
+							{...props}
+							bind:value={$formData.grossWeightG}
+							min={0}
+							max={20000}
+							step={10}
+						/>
+					</div>
 				{/snippet}
 			</Form.Control>
-			<Form.Description>{m.gross_weight_hint()}</Form.Description>
 			<Form.FieldErrors />
 		</Form.Field>
-	</div>
 
-	<div class="flex flex-col gap-2 rounded-md border p-3">
-		<div class="flex items-center justify-between text-sm">
-			<span class="text-muted-foreground">{m.remaining()}</span>
-			<span class="font-medium">
-				{m.remaining_value({
-					grams: Math.round(remainingG),
-					percent: Math.round(remainingPct)
-				})}
-			</span>
+		<div class="flex flex-col gap-2 p-3">
+			<div class="flex items-center justify-between text-sm">
+				<span class="text-muted-foreground">{m.remaining()}</span>
+				<span class="font-medium">
+					{m.remaining_value({
+						grams: Math.round(remainingG),
+						percent: Math.round(remainingPct)
+					})}
+				</span>
+			</div>
+			<Progress value={remainingPct} />
 		</div>
-		<Progress value={remainingPct} />
 	</div>
 
 	{#if showSubmit}

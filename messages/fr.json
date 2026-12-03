@@ -81,7 +81,6 @@
 	"refill_badge": "Recharge",
 	"optional": "Optionnel",
 	"location": "Placement",
-	"location_hint": "Où va la bobine maintenant. Tu pourras la déplacer ensuite.",
 	"loc_buffer": "Aucun (tampon, décider plus tard)",
 	"slot": "Emplacement",
 	"slot_option_taken": "Emplacement {n} (occupé)",
@@ -154,5 +153,7 @@
 	"col_support": "Support",
 	"col_core": "Centre",
 	"inventory_increase": "Augmenter la quantité",
-	"inventory_decrease": "Diminuer la quantité"
+	"inventory_decrease": "Diminuer la quantité",
+	"decrease": "Diminuer",
+	"increase": "Augmenter"
 }

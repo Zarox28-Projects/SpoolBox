@@ -81,7 +81,6 @@
 	"refill_badge": "Refill",
 	"optional": "Optional",
 	"location": "Location",
-	"location_hint": "Where the spool goes now. You can move it later.",
 	"loc_buffer": "None (buffer, decide later)",
 	"slot": "Slot",
 	"slot_option_taken": "Slot {n} (occupied)",
@@ -154,5 +153,7 @@
 	"col_support": "Support",
 	"col_core": "Core",
 	"inventory_increase": "Increase quantity",
-	"inventory_decrease": "Decrease quantity"
+	"inventory_decrease": "Decrease quantity",
+	"decrease": "Decrease",
+	"increase": "Increase"
 }
