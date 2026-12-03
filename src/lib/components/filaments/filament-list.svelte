@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Pencil, Search, X } from '@lucide/svelte';
+	import { Check, Pencil, Search, X } from '@lucide/svelte';
 
 	import EditDialog from '#lib/components/board/edit-dialog.svelte';
 	import SpoolIcon from '#lib/components/board/spool-icon.svelte';
@@ -54,6 +54,10 @@
 	const nameOf = (filament: Filament) =>
 		`${filament.brandName} ${filament.material} ${filament.line} ${filament.colorName}`;
 
+	// Empty string for a refill, which has no support
+	const supportName = (filament: Filament) =>
+		supports.find((support) => support.id === filament.supportId)?.name ?? '';
+
 	const comparators: Record<string, (a: Filament, b: Filament) => number> = {
 		newest: (a, b) => b.addedOn.localeCompare(a.addedOn) || b.id - a.id,
 		oldest: (a, b) => a.addedOn.localeCompare(b.addedOn) || a.id - b.id,
@@ -69,7 +73,9 @@
 			.filter((filament) => material === 'all' || filament.material === material)
 			.filter((filament) => !lowOnly || filament.remainingPct < lowStockPercent)
 			.filter((filament) => {
-				const haystack = normalize(`${nameOf(filament)} ${placeLabel(filament)}`);
+				const haystack = normalize(
+					`${nameOf(filament)} ${placeLabel(filament)} ${supportName(filament)}`
+				);
 				return terms.every((term) => haystack.includes(term));
 			})
 			.sort(comparators[sort] ?? comparators.newest);
@@ -186,6 +192,8 @@
 						<th class="px-3 py-2 font-medium">{m.col_spool()}</th>
 						<th class="px-3 py-2 font-medium">{m.col_location()}</th>
 						<th class="px-3 py-2 font-medium">{m.col_remaining()}</th>
+						<th class="hidden px-3 py-2 font-medium md:table-cell">{m.col_support()}</th>
+						<th class="hidden px-3 py-2 font-medium md:table-cell">{m.col_core()}</th>
 						<th class="hidden px-3 py-2 font-medium lg:table-cell">{m.col_added()}</th>
 						<th class="w-12 px-3 py-2"><span class="sr-only">{m.edit()}</span></th>
 					</tr>
@@ -193,6 +201,7 @@
 				<tbody class="divide-y">
 					{#each filtered as filament (filament.id)}
 						{@const isLow = filament.remainingPct < lowStockPercent}
+						{@const support = supportName(filament)}
 						<tr class="hover:bg-muted/40">
 							<td class="px-3 py-2">
 								<button
@@ -240,6 +249,20 @@
 										{#if isLow}· {m.low_stock()}{/if}
 									</span>
 								</div>
+							</td>
+							<td class="hidden px-3 py-2 md:table-cell">
+								{#if support}
+									{support}
+								{:else}
+									<span class="text-muted-foreground">{m.refill_badge()}</span>
+								{/if}
+							</td>
+							<td class="hidden px-3 py-2 md:table-cell">
+								{#if filament.hasCore}
+									<Check class="size-4 text-primary" aria-label={m.core_badge()} />
+								{:else}
+									<span class="text-muted-foreground">—</span>
+								{/if}
 							</td>
 							<td class="hidden px-3 py-2 whitespace-nowrap text-muted-foreground lg:table-cell">
 								{formatDate(filament.addedOn)}

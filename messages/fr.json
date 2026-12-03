@@ -150,5 +150,9 @@
 	"cores_total": "Centres possédés",
 	"err_support_unavailable": "Il n'y a plus de ce support disponible",
 	"err_core_unavailable": "Aucun centre de bobine n'est disponible",
-	"err_quantity_below_usage": "La quantité ne peut pas être inférieure au nombre utilisé"
+	"err_quantity_below_usage": "La quantité ne peut pas être inférieure au nombre utilisé",
+	"col_support": "Support",
+	"col_core": "Centre",
+	"inventory_increase": "Augmenter la quantité",
+	"inventory_decrease": "Diminuer la quantité"
 }

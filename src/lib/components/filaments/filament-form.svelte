@@ -62,21 +62,20 @@
 		...brands.map((brand) => ({ value: String(brand.id), label: brand.name })),
 		{ value: 'custom', label: m.brand_custom_option() }
 	]);
-	// A support stays available while fewer are in use than you own; the one this filament
-	// already uses is always selectable
+
 	const supportItems = $derived([
 		{ value: 'none', label: m.support_none(), disabled: false },
 		...supports.map((support) => {
-			const free = support.quantity - support.used + (current?.supportId === support.id ? 1 : 0);
+			const free = support.quantity - support.used;
 			return {
 				value: String(support.id),
 				label: `${support.name} (${support.weightG} g) · ${m.inventory_available({ count: free })}`,
-				disabled: free <= 0
+				disabled: free <= 0 && current?.supportId !== support.id
 			};
 		})
 	]);
 
-	const coreFree = $derived(coreInventory.total - coreInventory.used + (current?.hasCore ? 1 : 0));
+	const coreFree = $derived(coreInventory.total - coreInventory.used);
 	const materialItems = MATERIALS.map((material) => ({ value: material, label: material }));
 	const locationItems = $derived([
 		{ value: 'buffer', label: m.loc_buffer() },
@@ -301,7 +300,7 @@
 				<Switch
 					{...props}
 					bind:checked={$formData.hasCore}
-					disabled={$formData.supportId === 'none' || (coreFree <= 0 && !$formData.hasCore)}
+					disabled={$formData.supportId === 'none' || (coreFree <= 0 && !current?.hasCore)}
 				/>
 			{/snippet}
 		</Form.Control>

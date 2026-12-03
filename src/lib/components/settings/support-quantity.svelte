@@ -1,9 +1,10 @@
 <script lang="ts">
+	import { Minus, Plus } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
 
 	import { enhance } from '$app/forms';
 
-	import { Input } from '#lib/components/ui/input/index.js';
+	import { Button } from '#lib/components/ui/button/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Support } from '#lib/types.js';
 
@@ -12,9 +13,20 @@
 
 	let { support }: { support: Support } = $props();
 
-	// Writable derived: follows the server value, but keeps what the user is typing
+	// Writable derived: shows the new quantity immediately, then follows the server value
 	let value = $derived(support.quantity);
 	let form: HTMLFormElement | undefined = $state();
+	let timer: ReturnType<typeof setTimeout> | undefined;
+
+	// Several clicks in a row are sent as a single request; the quantity cannot go below the
+	// number of supports in use
+	function change(delta: number) {
+		value = Math.min(999, Math.max(support.used, value + delta));
+		clearTimeout(timer);
+		timer = setTimeout(() => form?.requestSubmit(), 400);
+	}
+
+	$effect(() => () => clearTimeout(timer));
 
 	const handleSubmit: SubmitFunction =
 		() =>
@@ -32,17 +44,39 @@
 		};
 </script>
 
-<form bind:this={form} method="POST" action="?/quantity" use:enhance={handleSubmit}>
+<form
+	bind:this={form}
+	method="POST"
+	action="?/quantity"
+	use:enhance={handleSubmit}
+	class="flex items-center gap-1"
+>
 	<input type="hidden" name="id" value={support.id} />
-	<Input
-		type="number"
-		name="quantity"
-		min="0"
-		max="999"
-		bind:value
-		onchange={() => form?.requestSubmit()}
-		onfocus={(event) => event.currentTarget.select()}
-		aria-label={m.inventory_quantity()}
-		class="h-8 w-20"
-	/>
+	<input type="hidden" name="quantity" {value} />
+
+	<Button
+		type="button"
+		variant="outline"
+		size="icon"
+		class="size-8"
+		onclick={() => change(-1)}
+		disabled={value <= support.used}
+		aria-label={m.inventory_decrease()}
+		title={m.inventory_decrease()}
+	>
+		<Minus class="size-3.5" />
+	</Button>
+	<span class="w-9 text-center text-sm tabular-nums" aria-live="polite">{value}</span>
+	<Button
+		type="button"
+		variant="outline"
+		size="icon"
+		class="size-8"
+		onclick={() => change(1)}
+		disabled={value >= 999}
+		aria-label={m.inventory_increase()}
+		title={m.inventory_increase()}
+	>
+		<Plus class="size-3.5" />
+	</Button>
 </form>
