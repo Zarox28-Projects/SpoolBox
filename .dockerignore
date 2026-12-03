@@ -1,0 +1,55 @@
+# Dependencies
+node_modules
+
+# Build artifacts
+.svelte-kit
+build
+dist
+.output
+src/lib/paraglide
+
+# Environment variables
+.env
+.env.*
+mise.local.toml
+
+# Data: never ship a database in the image
+data
+*.db
+*.db-shm
+*.db-wal
+
+# Dev tooling the image does not need
+scripts
+mise.toml
+lefthook.yml
+eslint.config.js
+.prettierrc
+.eslintcache
+
+# Git
+.git
+.gitignore
+.gitattributes
+
+# IDE and OS
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+*.log
+
+# Docker and documentation
+Dockerfile
+docker-compose.yml
+.dockerignore
+README.md
+LICENSE
+*.md
+docs
+
+# Misc
+tmp
+temp
+*.bak
+*.tmp
