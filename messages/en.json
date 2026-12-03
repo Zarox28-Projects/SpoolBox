@@ -141,5 +141,14 @@
 	"color_blue_gray": "Blue Gray",
 	"color_olive": "Olive",
 	"color_brown": "Brown",
-	"color_rust": "Rust"
+	"color_rust": "Rust",
+	"inventory_available": "Available: {count}",
+	"inventory_used": "{used} / {total} used",
+	"inventory_quantity": "Quantity",
+	"cores_title": "Spool cores",
+	"cores_description": "How many printed cores (desiccant and hygrometer) you own. The number in use is counted from your filaments.",
+	"cores_total": "Cores owned",
+	"err_support_unavailable": "No more of this support is available",
+	"err_core_unavailable": "No spool core is available",
+	"err_quantity_below_usage": "The quantity cannot be lower than the number in use"
 }

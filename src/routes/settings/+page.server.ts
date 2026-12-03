@@ -3,17 +3,26 @@ import { setError, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
 import { m } from '#lib/paraglide/messages.js';
-import { brandInputSchema, lowStockSchema, supportInputSchema } from '#lib/schemas/catalog.js';
+import {
+	brandInputSchema,
+	coreTotalSchema,
+	lowStockSchema,
+	quantityPostSchema,
+	supportInputSchema
+} from '#lib/schemas/catalog.js';
 import { createLogger } from '#lib/server/logger.js';
 import {
 	createSupport,
 	deleteBrand,
 	deleteSupport,
+	getCoreInventory,
 	getLowStockPercent,
 	getOrCreateBrand,
 	listBrands,
 	listSupports,
-	setLowStockPercent
+	setCoreTotal,
+	setLowStockPercent,
+	setSupportQuantity
 } from '#lib/server/repositories/catalog.js';
 
 import type { Actions, PageServerLoad } from './$types';
@@ -21,11 +30,17 @@ import type { Actions, PageServerLoad } from './$types';
 const log = createLogger({ module: 'settings' });
 
 export const load: PageServerLoad = async () => {
+	const coreInventory = getCoreInventory();
+
 	return {
 		brands: listBrands(),
 		supports: listSupports(),
+		coreInventory,
 		brandForm: await superValidate(zod4(brandInputSchema), { id: 'brand' }),
 		supportForm: await superValidate(zod4(supportInputSchema), { id: 'support' }),
+		coreForm: await superValidate({ total: coreInventory.total }, zod4(coreTotalSchema), {
+			id: 'cores'
+		}),
 		lowStockForm: await superValidate({ percent: getLowStockPercent() }, zod4(lowStockSchema), {
 			id: 'low-stock'
 		})
@@ -62,11 +77,23 @@ export const actions: Actions = {
 		const form = await superValidate(request, zod4(supportInputSchema), { id: 'support' });
 		if (!form.valid) return fail(400, { form });
 
-		const support = createSupport(form.data.name, form.data.weightG);
+		const support = createSupport(form.data.name, form.data.weightG, form.data.quantity);
 		if (!support) return setError(form, 'name', m.err_name_taken());
 
 		log.info({ id: support.id, name: support.name }, 'Spool support created');
 		return { form };
+	},
+
+	quantity: async ({ request }) => {
+		const parsed = quantityPostSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) return fail(400, { error: 'invalid' });
+
+		const result = setSupportQuantity(parsed.data.id, parsed.data.quantity);
+		if (result === 'below-usage') return fail(409, { error: 'below-usage' });
+		if (result === 'not-found') return fail(404, { error: 'not-found' });
+
+		log.info({ id: parsed.data.id, quantity: parsed.data.quantity }, 'Support quantity updated');
+		return { updated: true };
 	},
 
 	deleteSupport: async ({ request }) => {
@@ -78,6 +105,18 @@ export const actions: Actions = {
 
 		log.info({ id, result }, 'Spool support deleted');
 		return { deleted: true };
+	},
+
+	cores: async ({ request }) => {
+		const form = await superValidate(request, zod4(coreTotalSchema), { id: 'cores' });
+		if (!form.valid) return fail(400, { form });
+
+		if (setCoreTotal(form.data.total) === 'below-usage') {
+			return setError(form, 'total', m.err_quantity_below_usage());
+		}
+
+		log.info({ total: form.data.total }, 'Core total updated');
+		return { form };
 	},
 
 	lowStock: async ({ request }) => {

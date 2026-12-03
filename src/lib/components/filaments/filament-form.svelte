@@ -14,7 +14,7 @@
 	import { MATERIALS, SLOT_CAPACITY } from '#lib/constants.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { filamentFormSchema } from '#lib/schemas/filament-form.js';
-	import type { Brand, ColorPreset, Support } from '#lib/types.js';
+	import type { Brand, ColorPreset, CoreInventory, Support } from '#lib/types.js';
 
 	let {
 		initialForm,
@@ -26,6 +26,8 @@
 		brands,
 		supports,
 		colors,
+		coreInventory,
+		current,
 		occupiedSlots = [],
 		onSuccess
 	}: {
@@ -38,6 +40,8 @@
 		brands: Brand[];
 		supports: Support[];
 		colors: ColorPreset[];
+		coreInventory: CoreInventory;
+		current?: { supportId: number | null; hasCore: boolean };
 		occupiedSlots?: { location: string; slot: number }[];
 		onSuccess?: () => void;
 	} = $props();
@@ -58,13 +62,21 @@
 		...brands.map((brand) => ({ value: String(brand.id), label: brand.name })),
 		{ value: 'custom', label: m.brand_custom_option() }
 	]);
+	// A support stays available while fewer are in use than you own; the one this filament
+	// already uses is always selectable
 	const supportItems = $derived([
-		{ value: 'none', label: m.support_none() },
-		...supports.map((support) => ({
-			value: String(support.id),
-			label: `${support.name} (${support.weightG} g)`
-		}))
+		{ value: 'none', label: m.support_none(), disabled: false },
+		...supports.map((support) => {
+			const free = support.quantity - support.used + (current?.supportId === support.id ? 1 : 0);
+			return {
+				value: String(support.id),
+				label: `${support.name} (${support.weightG} g) · ${m.inventory_available({ count: free })}`,
+				disabled: free <= 0
+			};
+		})
 	]);
+
+	const coreFree = $derived(coreInventory.total - coreInventory.used + (current?.hasCore ? 1 : 0));
 	const materialItems = MATERIALS.map((material) => ({ value: material, label: material }));
 	const locationItems = $derived([
 		{ value: 'buffer', label: m.loc_buffer() },
@@ -248,7 +260,9 @@
 						</Select.Trigger>
 						<Select.Content>
 							{#each supportItems as item (item.value)}
-								<Select.Item value={item.value} label={item.label}>{item.label}</Select.Item>
+								<Select.Item value={item.value} label={item.label} disabled={item.disabled}>
+									{item.label}
+								</Select.Item>
 							{/each}
 						</Select.Content>
 					</Select.Root>
@@ -278,13 +292,16 @@
 			{#snippet children({ props })}
 				<Field.Content class="gap-1">
 					<Form.Label>{m.has_core()} {@render optionalTag()}</Form.Label>
-					<Form.Description>{m.has_core_description()}</Form.Description>
+					<Form.Description>
+						{m.has_core_description()}
+						{m.inventory_available({ count: coreFree })}
+					</Form.Description>
 					<Form.FieldErrors />
 				</Field.Content>
 				<Switch
 					{...props}
 					bind:checked={$formData.hasCore}
-					disabled={$formData.supportId === 'none'}
+					disabled={$formData.supportId === 'none' || (coreFree <= 0 && !$formData.hasCore)}
 				/>
 			{/snippet}
 		</Form.Control>

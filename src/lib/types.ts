@@ -9,6 +9,13 @@ export interface Support {
 	id: number;
 	name: string;
 	weightG: number;
+	quantity: number;
+	used: number;
+}
+
+export interface CoreInventory {
+	total: number;
+	used: number;
 }
 
 export interface Filament {

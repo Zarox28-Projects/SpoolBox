@@ -8,18 +8,20 @@
 	import * as Dialog from '#lib/components/ui/dialog/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { filamentFormSchema } from '#lib/schemas/filament-form.js';
-	import type { Brand, ColorPreset, Filament, Support } from '#lib/types.js';
+	import type { Brand, ColorPreset, CoreInventory, Filament, Support } from '#lib/types.js';
 
 	let {
 		filament = $bindable(),
 		brands,
 		supports,
-		colors
+		colors,
+		coreInventory
 	}: {
 		filament: Filament | null;
 		brands: Brand[];
 		supports: Support[];
 		colors: ColorPreset[];
+		coreInventory: CoreInventory;
 	} = $props();
 
 	// Links the Save button, placed outside the form, to the form itself
@@ -77,6 +79,8 @@
 					{brands}
 					{supports}
 					{colors}
+					{coreInventory}
+					current={{ supportId: filament.supportId, hasCore: filament.hasCore }}
 					onSuccess={() => (filament = null)}
 				/>
 			{/key}

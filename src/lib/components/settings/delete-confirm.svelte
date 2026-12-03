@@ -32,7 +32,7 @@
 		};
 </script>
 
-<form bind:this={form} method="POST" {action} use:enhance={handleSubmit}>
+<form bind:this={form} method="POST" {action} use:enhance={handleSubmit} class="hidden">
 	<input type="hidden" name="id" value={id} />
 </form>
 

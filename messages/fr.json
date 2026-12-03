@@ -141,5 +141,14 @@
 	"color_blue_gray": "Gris bleuté",
 	"color_olive": "Olive",
 	"color_brown": "Marron",
-	"color_rust": "Rouille"
+	"color_rust": "Rouille",
+	"inventory_available": "Disponibles : {count}",
+	"inventory_used": "{used} / {total} utilisés",
+	"inventory_quantity": "Quantité",
+	"cores_title": "Centres de bobine",
+	"cores_description": "Combien de centres imprimés (dessiccant et hygromètre) tu possèdes. Le nombre utilisé est calculé à partir de tes filaments.",
+	"cores_total": "Centres possédés",
+	"err_support_unavailable": "Il n'y a plus de ce support disponible",
+	"err_core_unavailable": "Aucun centre de bobine n'est disponible",
+	"err_quantity_below_usage": "La quantité ne peut pas être inférieure au nombre utilisé"
 }

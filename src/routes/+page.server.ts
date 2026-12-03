@@ -1,5 +1,6 @@
 import { removeFilament, saveFilament } from '#lib/server/actions/filament-edit.js';
 import {
+	getCoreInventory,
 	getLowStockPercent,
 	listBrands,
 	listColors,
@@ -14,6 +15,7 @@ export const load: PageServerLoad = () => ({
 	lowStockPercent: getLowStockPercent(),
 	brands: listBrands(),
 	supports: listSupports(),
+	coreInventory: getCoreInventory(),
 	colors: listColors()
 });
 

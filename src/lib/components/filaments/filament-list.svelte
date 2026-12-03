@@ -12,7 +12,7 @@
 	import { MATERIALS } from '#lib/constants.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
-	import type { Brand, ColorPreset, Filament, Support } from '#lib/types.js';
+	import type { Brand, ColorPreset, CoreInventory, Filament, Support } from '#lib/types.js';
 	import { cn } from '#lib/utils.js';
 
 	let {
@@ -20,13 +20,15 @@
 		lowStockPercent,
 		brands,
 		supports,
-		colors
+		colors,
+		coreInventory
 	}: {
 		filaments: Filament[];
 		lowStockPercent: number;
 		brands: Brand[];
 		supports: Support[];
 		colors: ColorPreset[];
+		coreInventory: CoreInventory;
 	} = $props();
 
 	let query = $state('');
@@ -261,4 +263,4 @@
 	{/if}
 </div>
 
-<EditDialog bind:filament={editing} {brands} {supports} {colors} />
+<EditDialog bind:filament={editing} {brands} {supports} {colors} {coreInventory} />

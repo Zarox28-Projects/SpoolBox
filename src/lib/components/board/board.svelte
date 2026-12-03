@@ -11,20 +11,29 @@
 	import { SLOT_CAPACITY, type Location } from '#lib/constants.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Placement } from '#lib/schemas/filament.js';
-	import type { Brand, ColorPreset, Filament, MoveResult, Support } from '#lib/types.js';
+	import type {
+		Brand,
+		ColorPreset,
+		CoreInventory,
+		Filament,
+		MoveResult,
+		Support
+	} from '#lib/types.js';
 
 	let {
 		filaments,
 		lowStockPercent,
 		brands,
 		supports,
-		colors
+		colors,
+		coreInventory
 	}: {
 		filaments: Filament[];
 		lowStockPercent: number;
 		brands: Brand[];
 		supports: Support[];
 		colors: ColorPreset[];
+		coreInventory: CoreInventory;
 	} = $props();
 
 	const EMPTY: Filament[] = [];
@@ -201,7 +210,7 @@
 	</section>
 </div>
 
-<EditDialog bind:filament={editing} {brands} {supports} {colors} />
+<EditDialog bind:filament={editing} {brands} {supports} {colors} {coreInventory} />
 
 <AlertDialog.Root
 	open={pending !== null}

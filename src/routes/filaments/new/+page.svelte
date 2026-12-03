@@ -27,6 +27,7 @@
 				brands={data.brands}
 				supports={data.supports}
 				colors={data.colors}
+				coreInventory={data.coreInventory}
 				occupiedSlots={data.occupiedSlots}
 			/>
 		</Card.Content>
