@@ -3,6 +3,7 @@
 	import { superForm, type Infer, type SuperValidated } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
+	import AnimatedNumber from '#lib/components/animated-number.svelte';
 	import ColorPicker from '#lib/components/filaments/color-picker.svelte';
 	import NumberStepper from '#lib/components/number-stepper.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -81,8 +82,8 @@
 	const locationItems = $derived([
 		{ value: 'buffer', label: m.loc_buffer() },
 		{ value: 'ams', label: m.zone_ams() },
-		{ value: 'storage', label: m.zone_storage() },
-		{ value: 'sh01', label: m.zone_sh01() }
+		{ value: 'sh01', label: m.zone_sh01() },
+		{ value: 'storage', label: m.zone_storage() }
 	]);
 
 	// Slots of the chosen device, with the occupied ones disabled
@@ -123,6 +124,12 @@
 		Number($formData.initialWeightG) > 0
 			? Math.min(100, (remainingG / Number($formData.initialWeightG)) * 100)
 			: 0
+	);
+
+	// A spool can weigh slightly more than its label says: 5 % of margin on the net weight
+	const WEIGHT_TOLERANCE = 1.05;
+	const maxGross = $derived(
+		Math.round((Number($formData.initialWeightG) || 0) * WEIGHT_TOLERANCE + supportWeight)
 	);
 
 	// A spool core only makes sense on a support
@@ -393,7 +400,7 @@
 							{...props}
 							bind:value={$formData.grossWeightG}
 							min={0}
-							max={20000}
+							max={maxGross}
 							step={10}
 						/>
 					</div>
@@ -405,11 +412,8 @@
 		<div class="flex flex-col gap-2 p-3">
 			<div class="flex items-center justify-between text-sm">
 				<span class="text-muted-foreground">{m.remaining()}</span>
-				<span class="font-medium">
-					{m.remaining_value({
-						grams: Math.round(remainingG),
-						percent: Math.round(remainingPct)
-					})}
+				<span class="font-medium tabular-nums">
+					<AnimatedNumber value={remainingG} /> g (<AnimatedNumber value={remainingPct} /> %)
 				</span>
 			</div>
 			<Progress value={remainingPct} />

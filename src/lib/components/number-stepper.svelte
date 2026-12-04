@@ -29,6 +29,12 @@
 		const current = Number.isFinite(value) ? value : 0;
 		value = Math.min(max, Math.max(min, Math.round((current + delta) * 100) / 100));
 	}
+
+	// A typed value outside the bounds is brought back inside them once the field is left
+	function clamp() {
+		if (!Number.isFinite(value)) return;
+		value = Math.min(max, Math.max(min, value));
+	}
 </script>
 
 <div class="inline-flex w-fit shrink-0 items-center gap-1">
@@ -51,6 +57,7 @@
 		{min}
 		{max}
 		{step}
+		onchange={clamp}
 		onfocus={(event) => event.currentTarget.select()}
 		class={cn(
 			'w-24 flex-none text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none',

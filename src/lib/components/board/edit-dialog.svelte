@@ -2,6 +2,7 @@
 	import { defaults } from 'sveltekit-superforms';
 	import { zod4 } from 'sveltekit-superforms/adapters';
 
+	import { colorLabel } from '#lib/color-names.js';
 	import FilamentForm from '#lib/components/filaments/filament-form.svelte';
 	import DeleteConfirm from '#lib/components/settings/delete-confirm.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -28,7 +29,7 @@
 	const FORM_ID = 'edit-filament-form';
 
 	const label = $derived(
-		filament ? `${filament.brandName} ${filament.material} ${filament.colorName}` : ''
+		filament ? `${filament.brandName} ${filament.material} ${colorLabel(filament.colorName)}` : ''
 	);
 
 	const initialForm = $derived(
@@ -39,7 +40,8 @@
 						customBrand: '',
 						material: filament.material,
 						line: filament.line,
-						colorName: filament.colorName,
+						// Shown in the current language; saving turns it back into the canonical name
+						colorName: colorLabel(filament.colorName),
 						colorHex: filament.colorHex,
 						supportId: filament.supportId === null ? 'none' : String(filament.supportId),
 						hasCore: filament.hasCore,

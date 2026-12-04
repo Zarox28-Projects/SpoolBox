@@ -2,6 +2,7 @@
 	import { Pencil } from '@lucide/svelte';
 	import { getContext } from 'svelte';
 
+	import { colorLabel } from '#lib/color-names.js';
 	import AnimatedNumber from '#lib/components/animated-number.svelte';
 	import SpoolIcon from '#lib/components/board/spool-icon.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
@@ -18,7 +19,9 @@
 
 	const isLow = $derived(filament.remainingPct < lowStockPercent);
 	const title = $derived(`${filament.brandName} ${filament.material}`);
-	const subtitle = $derived([filament.line, filament.colorName].filter(Boolean).join(' · '));
+	const subtitle = $derived(
+		[filament.line, colorLabel(filament.colorName)].filter(Boolean).join(' · ')
+	);
 
 	// The board tells which spool was just placed, to highlight it for a moment
 	const landed = getContext<{ id: number | null } | undefined>('landed');

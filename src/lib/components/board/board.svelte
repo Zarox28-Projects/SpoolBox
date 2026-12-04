@@ -7,6 +7,7 @@
 
 	import { invalidateAll } from '$app/navigation';
 
+	import { colorLabel } from '#lib/color-names.js';
 	import DropZone from '#lib/components/board/drop-zone.svelte';
 	import EditDialog from '#lib/components/board/edit-dialog.svelte';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
@@ -79,7 +80,9 @@
 
 	const nameOf = (id: number) => {
 		const filament = filaments.find((item) => item.id === id);
-		return filament ? `${filament.brandName} ${filament.material} ${filament.colorName}` : '';
+		return filament
+			? `${filament.brandName} ${filament.material} ${colorLabel(filament.colorName)}`
+			: '';
 	};
 
 	// The spool being edited in the dialog; closes by itself if the spool is deleted

@@ -1,8 +1,20 @@
+import { colorLabel } from '#lib/color-names.js';
 import { SLOT_CAPACITY } from '#lib/constants.js';
 import type { FilamentFormData } from '#lib/schemas/filament-form.js';
 import type { FilamentInput, Placement } from '#lib/schemas/filament.js';
 
-import { getOrCreateBrand } from '../repositories/catalog.ts';
+import { getOrCreateBrand, listColors } from '../repositories/catalog.ts';
+
+// A palette color picked or typed in the current language is stored under its canonical name,
+// so it is translated when displayed, whatever language the filament was created in
+function canonicalColorName(name: string): string {
+	const wanted = name.trim().toLowerCase();
+	const preset = listColors().find(
+		(color) =>
+			color.name.toLowerCase() === wanted || colorLabel(color.name).toLowerCase() === wanted
+	);
+	return preset?.name ?? name;
+}
 
 // Converts validated form data into repository input, creating the brand if it was typed in
 export function toFilamentInput(data: FilamentFormData): FilamentInput {
@@ -10,7 +22,7 @@ export function toFilamentInput(data: FilamentFormData): FilamentInput {
 		brandId: data.brand === 'custom' ? getOrCreateBrand(data.customBrand) : Number(data.brand),
 		material: data.material,
 		line: data.line,
-		colorName: data.colorName,
+		colorName: canonicalColorName(data.colorName),
 		colorHex: data.colorHex,
 		supportId: data.supportId === 'none' ? null : Number(data.supportId),
 		hasCore: data.hasCore,

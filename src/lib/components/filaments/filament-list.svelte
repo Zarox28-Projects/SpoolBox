@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Check, Pencil, Search, X } from '@lucide/svelte';
 
+	import { colorLabel } from '#lib/color-names.js';
 	import AnimatedNumber from '#lib/components/animated-number.svelte';
 	import EditDialog from '#lib/components/board/edit-dialog.svelte';
 	import SpoolIcon from '#lib/components/board/spool-icon.svelte';
@@ -53,7 +54,7 @@
 	}
 
 	const nameOf = (filament: Filament) =>
-		`${filament.brandName} ${filament.material} ${filament.line} ${filament.colorName}`;
+		`${filament.brandName} ${filament.material} ${filament.line} ${colorLabel(filament.colorName)}`;
 
 	// Empty string for a refill, which has no support
 	const supportName = (filament: Filament) =>
@@ -221,7 +222,7 @@
 											{filament.material}
 										</span>
 										<span class="block truncate text-xs text-muted-foreground">
-											{[filament.line, filament.colorName].filter(Boolean).join(' · ')}
+											{[filament.line, colorLabel(filament.colorName)].filter(Boolean).join(' · ')}
 										</span>
 									</span>
 								</button>

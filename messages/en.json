@@ -58,7 +58,6 @@
 	"gross_weight": "Weighed on the scale (g)",
 	"gross_weight_hint": "Weigh the spool with its support, then enter the total.",
 	"remaining": "Remaining",
-	"remaining_value": "{grams} g ({percent} %)",
 	"err_invalid_color": "Invalid color",
 	"err_invalid_date": "Invalid date",
 	"err_core_needs_support": "A spool core needs a spool support",
