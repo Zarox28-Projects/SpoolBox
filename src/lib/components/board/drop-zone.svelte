@@ -59,6 +59,7 @@
 			items: zoneItems,
 			flipDurationMs,
 			type: 'spool',
+			delayTouchStart: 150,
 			dropTargetStyle: {},
 			dropTargetClasses: ['bg-primary/10', 'border-primary']
 		}}
