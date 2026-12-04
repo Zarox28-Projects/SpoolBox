@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Check, Monitor, Moon, Sun } from '@lucide/svelte';
 	import { setMode, userPrefersMode } from 'mode-watcher';
+	import { onMount } from 'svelte';
 
 	import HoverMenuItem from '#lib/components/hover-menu-item.svelte';
 	import HoverMenu from '#lib/components/hover-menu.svelte';
@@ -11,12 +12,27 @@
 		{ value: 'dark', label: () => m.theme_dark(), icon: Moon },
 		{ value: 'system', label: () => m.theme_system(), icon: Monitor }
 	] as const;
+
+	// The saved choice only exists in the browser. Until the page is hydrated, the icon follows
+	// the applied theme through CSS, so it never shows a wrong state.
+	let mounted = $state(false);
+	onMount(() => {
+		mounted = true;
+	});
+
+	const selected = $derived(
+		options.find((option) => option.value === userPrefersMode.current) ?? options[2]
+	);
 </script>
 
 <HoverMenu label={m.toggle_theme()} size="icon">
 	{#snippet trigger()}
-		<Sun class="size-4 scale-100 rotate-0 transition-all dark:scale-0 dark:-rotate-90" />
-		<Moon class="absolute size-4 scale-0 rotate-90 transition-all dark:scale-100 dark:rotate-0" />
+		{#if mounted}
+			<selected.icon />
+		{:else}
+			<Sun class="size-4 dark:hidden" />
+			<Moon class="hidden size-4 dark:block" />
+		{/if}
 	{/snippet}
 
 	{#each options as option (option.value)}
