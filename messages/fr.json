@@ -165,5 +165,16 @@
 	"import_confirm_title": "Remplacer toutes tes données ?",
 	"import_file_summary": "Sauvegarde du {date} : {filaments} filaments, {brands} marques, {supports} supports de bobine.",
 	"import_confirm_description": "Cela remplace tes {filaments} filaments, {brands} marques et {supports} supports de bobine actuels. C'est irréversible : exporte d'abord en cas de doute.",
-	"import_confirm_action": "Importer et remplacer"
+	"import_confirm_action": "Importer et remplacer",
+	"moved_to": "Déplacée vers {place}",
+	"swapped_with": "Échangée avec {name}",
+	"undo": "Annuler",
+	"undo_done": "Déplacement annulé",
+	"undo_failed": "Impossible d'annuler : la place est prise",
+	"error_404_title": "Page introuvable",
+	"error_404_description": "Cette page n'existe pas ou a été déplacée.",
+	"error_generic_title": "Une erreur est survenue",
+	"error_generic_description": "Un problème est survenu au chargement de cette page. Réessaie, et consulte les journaux du serveur si ça continue.",
+	"back_to_board": "Retour au tableau",
+	"reload": "Recharger"
 }
