@@ -206,7 +206,7 @@
 			{m.no_results()}
 		</p>
 	{:else}
-		<div class="overflow-x-auto rounded-xl border">
+		<div class="relative overflow-x-auto overscroll-x-none rounded-xl border">
 			<table class="w-full text-sm">
 				<thead class="border-b bg-muted/40 text-left text-xs text-muted-foreground uppercase">
 					<tr>
@@ -225,17 +225,13 @@
 						{@const support = supportName(filament)}
 						<tr class="hover:bg-muted/40">
 							<td class="px-3 py-2">
-								<button
-									type="button"
-									onclick={() => (editing = filament)}
-									class="flex w-full items-center gap-3 text-left"
-								>
+								<div class="flex w-full items-center gap-3">
 									<SpoolIcon
 										color={filament.colorHex}
 										material={filament.material}
-										class="size-9"
+										class="size-9 shrink-0"
 									/>
-									<span class="min-w-0">
+									<div class="min-w-0">
 										<span class="block truncate font-medium">
 											{filament.brandName}
 											{filament.material}
@@ -243,8 +239,21 @@
 										<span class="block truncate text-xs text-muted-foreground">
 											{[filament.line, colorLabel(filament.colorName)].filter(Boolean).join(' · ')}
 										</span>
-									</span>
-								</button>
+										<!-- Support and core columns are hidden below md: show them under the name -->
+										<span
+											class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground md:hidden"
+										>
+											{#if support}
+												<span class="truncate">{support}</span>
+												{#if filament.hasCore}
+													<Badge variant="secondary">{m.core_badge()}</Badge>
+												{/if}
+											{:else}
+												<Badge variant="outline">{m.refill_badge()}</Badge>
+											{/if}
+										</span>
+									</div>
+								</div>
 							</td>
 							<td class="px-3 py-2 whitespace-nowrap">
 								<Badge

@@ -40,7 +40,12 @@
 		<code class="text-xs text-muted-foreground uppercase">{hex}</code>
 	</div>
 
-	<div class="grid grid-cols-[repeat(auto-fill,2.5rem)] gap-2" role="group" aria-label={m.color()}>
+	<!-- The columns stretch to fill the row, and the swatches stay square -->
+	<div
+		class="grid grid-cols-[repeat(auto-fill,minmax(2.5rem,1fr))] gap-2"
+		role="group"
+		aria-label={m.color()}
+	>
 		{#each colors as color (color.id)}
 			<button
 				type="button"
@@ -50,7 +55,7 @@
 				onclick={() => select(color)}
 				style:background-color={color.hex}
 				class={cn(
-					'flex size-10 items-center justify-center rounded-lg ring-1 ring-foreground/15 transition-transform ring-inset hover:scale-105',
+					'flex aspect-square w-full items-center justify-center rounded-lg ring-1 ring-foreground/15 transition-transform ring-inset hover:scale-105',
 					isSelected(color) && 'scale-105 outline-2 outline-offset-2 outline-primary'
 				)}
 			>
@@ -64,7 +69,7 @@
 			title={m.color_custom()}
 			style:background={selectedPreset ? rainbow : hex}
 			class={cn(
-				'relative flex size-10 cursor-pointer items-center justify-center rounded-lg ring-1 ring-foreground/15 transition-transform ring-inset hover:scale-105',
+				'relative flex aspect-square w-full cursor-pointer items-center justify-center rounded-lg ring-1 ring-foreground/15 transition-transform ring-inset hover:scale-105',
 				!selectedPreset && 'scale-105 outline-2 outline-offset-2 outline-primary'
 			)}
 		>

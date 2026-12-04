@@ -218,3 +218,7 @@
 			opacity 150ms ease;
 	}
 }
+
+html {
+	overflow-x: clip;
+}
