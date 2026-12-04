@@ -30,4 +30,3 @@ data/*.db*
 .eslintcache
 
 mise.local.toml
-.github

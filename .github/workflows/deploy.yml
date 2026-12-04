@@ -1,0 +1,26 @@
+name: Deploy
+
+on:
+  workflow_call:
+    secrets:
+      API_TOKEN:
+        required: true
+  workflow_dispatch:
+
+jobs:
+  Deploy:
+    name: 'Deploy'
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+
+    steps:
+      - name: Notify update API
+        env:
+          TOKEN: ${{ secrets.API_TOKEN }}
+        run: |
+          curl -k -X POST https://api_update.a-kujawski.fr/update \
+            -H "Content-Type: application/json" \
+            -H "Authorization: Bearer $TOKEN" \
+            -d '{
+                  "container": "104",
+                  "image": "spoolbox"
+                }'
