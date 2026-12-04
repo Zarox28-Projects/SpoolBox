@@ -48,10 +48,10 @@ jobs:
         run: bunx --bun svelte-kit sync
 
       - name: Run Format Check
-        run: bun run format:check
+        run: bun run --bun format:check
 
       - name: Run Lint
-        run: bun run lint
+        run: bun run --bun lint
 
       - name: Build
         run: bun run build
