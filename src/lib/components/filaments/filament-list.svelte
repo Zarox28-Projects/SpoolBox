@@ -92,13 +92,21 @@
 		lowOnly = false;
 	}
 
+	const LOCATIONS = [
+		{ value: 'buffer', label: () => m.zone_buffer() },
+		{ value: 'ams', label: () => m.loc_ams_short() },
+		{ value: 'sh01', label: () => m.loc_sh01_short() },
+		{ value: 'storage', label: () => m.zone_storage() }
+	] as const;
+
+	// Only the places that hold at least one spool, like the materials
 	const locationItems = $derived([
 		{ value: 'all', label: m.filter_all_locations() },
-		{ value: 'buffer', label: m.zone_buffer() },
-		{ value: 'ams', label: m.loc_ams_short() },
-		{ value: 'sh01', label: m.loc_sh01_short() },
-		{ value: 'storage', label: m.zone_storage() }
+		...LOCATIONS.filter((place) =>
+			filaments.some((filament) => filament.location === place.value)
+		).map((place) => ({ value: place.value, label: place.label() }))
 	]);
+
 	// Only the materials you actually own
 	const materialItems = $derived([
 		{ value: 'all', label: m.filter_all_materials() },
@@ -106,6 +114,17 @@
 			(item) => ({ value: item, label: item })
 		)
 	]);
+
+	// A filter on a place or a material that no longer holds any spool goes back to "all"
+	$effect(() => {
+		if (location !== 'all' && !locationItems.some((item) => item.value === location)) {
+			location = 'all';
+		}
+		if (material !== 'all' && !materialItems.some((item) => item.value === material)) {
+			material = 'all';
+		}
+	});
+
 	const sortItems = $derived([
 		{ value: 'newest', label: m.sort_newest() },
 		{ value: 'oldest', label: m.sort_oldest() },
