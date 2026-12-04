@@ -20,7 +20,8 @@
 		"clean": "rm -rf .svelte-kit build node_modules data/*",
 		"db:seed": "bun scripts/db.ts seed",
 		"db:clear": "bun scripts/db.ts clear",
-		"db:fresh": "bun scripts/db.ts clear --yes && bun scripts/db.ts seed"
+		"db:fresh": "bun scripts/db.ts clear --yes && bun scripts/db.ts seed",
+		"test": "bun test"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.1.1",
