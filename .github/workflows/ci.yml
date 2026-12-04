@@ -45,10 +45,10 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Sync SvelteKit
-        run: bunx svelte-kit sync
+        run: bunx --bun svelte-kit sync
 
       - name: Run Format Check
-        run: bun run format:check
+        run: bun run --bun format:check
 
       - name: Run Lint
         run: bun run lint
