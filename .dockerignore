@@ -54,3 +54,4 @@ temp
 *.bak
 *.tmp
 .github
+**/*.test.ts
