@@ -1,6 +1,8 @@
 <script lang="ts">
 	import { BellRing, Disc3, Droplets, Tag } from '@lucide/svelte';
 	import { toast } from 'svelte-sonner';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { slide } from 'svelte/transition';
 	import { superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
@@ -93,7 +95,10 @@
 
 			<ul class="divide-y rounded-md border">
 				{#each data.brands as brand (brand.id)}
-					<li class="flex items-center justify-between px-3 py-2">
+					<li
+						class="flex items-center justify-between px-3 py-2"
+						out:slide={{ duration: prefersReducedMotion.current ? 0 : 150 }}
+					>
 						<span>{brand.name}</span>
 						<DeleteConfirm action="?/deleteBrand" id={brand.id} name={brand.name} />
 					</li>
@@ -173,7 +178,12 @@
 
 			<ul class="divide-y rounded-md border">
 				{#each data.supports as support (support.id)}
-					<SupportRow {support} />
+					<li
+						class="flex items-center justify-between gap-3 px-3 py-2"
+						out:slide={{ duration: prefersReducedMotion.current ? 0 : 150 }}
+					>
+						<SupportRow {support} />
+					</li>
 				{:else}
 					<li class="px-3 py-2 text-sm text-muted-foreground">{m.empty_list()}</li>
 				{/each}

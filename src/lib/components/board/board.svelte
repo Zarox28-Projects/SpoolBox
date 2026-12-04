@@ -1,9 +1,13 @@
 <script lang="ts">
 	import { Archive, Inbox, Printer, Wind } from '@lucide/svelte';
+	import { setContext } from 'svelte';
 	import { toast } from 'svelte-sonner';
+	import { prefersReducedMotion } from 'svelte/motion';
+	import { slide } from 'svelte/transition';
 
 	import { invalidateAll } from '$app/navigation';
 
+	import { colorLabel } from '#lib/color-names.js';
 	import DropZone from '#lib/components/board/drop-zone.svelte';
 	import EditDialog from '#lib/components/board/edit-dialog.svelte';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
@@ -36,6 +40,23 @@
 		coreInventory: CoreInventory;
 	} = $props();
 
+	// The spool that was just placed, shared with the cards through the context
+	let landedId = $state<number | null>(null);
+	let landedTimer: ReturnType<typeof setTimeout> | undefined;
+	setContext('landed', {
+		get id() {
+			return landedId;
+		}
+	});
+
+	function flash(id: number) {
+		clearTimeout(landedTimer);
+		landedId = id;
+		landedTimer = setTimeout(() => (landedId = null), 1000);
+	}
+
+	$effect(() => () => clearTimeout(landedTimer));
+
 	const EMPTY: Filament[] = [];
 	const slotsOf = (location: Location) =>
 		Array.from({ length: SLOT_CAPACITY[location] }, (_, index) => index + 1);
@@ -59,7 +80,9 @@
 
 	const nameOf = (id: number) => {
 		const filament = filaments.find((item) => item.id === id);
-		return filament ? `${filament.brandName} ${filament.material} ${filament.colorName}` : '';
+		return filament
+			? `${filament.brandName} ${filament.material} ${colorLabel(filament.colorName)}`
+			: '';
 	};
 
 	// The spool being edited in the dialog; closes by itself if the spool is deleted
@@ -72,6 +95,7 @@
 	let pending = $state<{ id: number; target: Placement; occupantName: string } | null>(null);
 
 	async function requestMove(id: number, target: Placement, swap = false) {
+		let moved = false;
 		try {
 			const response = await fetch(`/api/filaments/${id}/move`, {
 				method: 'POST',
@@ -85,11 +109,13 @@
 				pending = { id, target, occupantName: nameOf(result.occupantId) };
 				return;
 			}
-			if (result.status !== 'moved') toast.error(m.move_failed());
+			moved = result.status === 'moved';
+			if (!moved) toast.error(m.move_failed());
 		} catch {
 			toast.error(m.move_failed());
 		}
 		await invalidateAll();
+		if (moved) flash(id);
 	}
 
 	function handleDrop(id: number, target: Placement) {
@@ -117,25 +143,28 @@
 	const openEdit = (filament: Filament) => (editing = filament);
 </script>
 
-<div class="flex flex-col gap-6">
+<div class="flex flex-col">
 	{#if count('buffer') > 0}
-		<section class="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4">
-			<h2 class={headingClass}>
-				<Inbox class="size-5 text-primary" />
-				{m.zone_buffer()}
-				<Badge>{count('buffer')}</Badge>
-			</h2>
-			<p class="-mt-1 text-sm text-muted-foreground">{m.buffer_hint()}</p>
-			<DropZone
-				placement={{ location: 'buffer', slot: null }}
-				items={itemsFor('buffer')}
-				{lowStockPercent}
-				emptyText={m.buffer_hint()}
-				onDrop={handleDrop}
-				onEdit={openEdit}
-				class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
-			/>
-		</section>
+		<!-- The spacing lives in this wrapper, so it folds away together with the section -->
+		<div class="pb-6" out:slide={{ duration: prefersReducedMotion.current ? 0 : 200 }}>
+			<section class="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-primary/5 p-4">
+				<h2 class={headingClass}>
+					<Inbox class="size-5 text-primary" />
+					{m.zone_buffer()}
+					<Badge>{count('buffer')}</Badge>
+				</h2>
+				<p class="-mt-1 text-sm text-muted-foreground">{m.buffer_hint()}</p>
+				<DropZone
+					placement={{ location: 'buffer', slot: null }}
+					items={itemsFor('buffer')}
+					{lowStockPercent}
+					emptyText={m.buffer_hint()}
+					onDrop={handleDrop}
+					onEdit={openEdit}
+					class="grid gap-2 sm:grid-cols-2 lg:grid-cols-3"
+				/>
+			</section>
+		</div>
 	{/if}
 
 	<div class="grid gap-6 lg:grid-cols-3">
@@ -192,7 +221,7 @@
 		</section>
 	</div>
 
-	<section class={sectionClass}>
+	<section class="{sectionClass} mt-6">
 		<h2 class={headingClass}>
 			<Archive class="size-5 text-primary" />
 			{m.zone_storage()}

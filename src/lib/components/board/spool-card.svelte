@@ -1,6 +1,9 @@
 <script lang="ts">
 	import { Pencil } from '@lucide/svelte';
+	import { getContext } from 'svelte';
 
+	import { colorLabel } from '#lib/color-names.js';
+	import AnimatedNumber from '#lib/components/animated-number.svelte';
 	import SpoolIcon from '#lib/components/board/spool-icon.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -16,11 +19,20 @@
 
 	const isLow = $derived(filament.remainingPct < lowStockPercent);
 	const title = $derived(`${filament.brandName} ${filament.material}`);
-	const subtitle = $derived([filament.line, filament.colorName].filter(Boolean).join(' · '));
+	const subtitle = $derived(
+		[filament.line, colorLabel(filament.colorName)].filter(Boolean).join(' · ')
+	);
+
+	// The board tells which spool was just placed, to highlight it for a moment
+	const landed = getContext<{ id: number | null } | undefined>('landed');
+	const highlighted = $derived(landed?.id === filament.id);
 </script>
 
 <div
-	class="relative flex cursor-grab items-center gap-3 rounded-lg border bg-card p-2.5 text-card-foreground shadow-sm active:cursor-grabbing"
+	class={cn(
+		'relative flex cursor-grab items-center gap-3 rounded-lg border bg-card p-2.5 text-card-foreground shadow-sm transition-[box-shadow,border-color,background-color] duration-150 hover:border-foreground/15 hover:shadow-md active:cursor-grabbing motion-reduce:transition-none dark:hover:bg-accent/40',
+		highlighted && 'landed'
+	)}
 >
 	<SpoolIcon color={filament.colorHex} material={filament.material} class="size-11" />
 
@@ -32,14 +44,18 @@
 
 		<div class="h-1.5 overflow-hidden rounded-full bg-muted">
 			<div
-				class={cn('h-full rounded-full', isLow ? 'bg-destructive' : 'bg-primary')}
+				class={cn(
+					'h-full rounded-full transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none',
+					isLow ? 'bg-destructive' : 'bg-primary'
+				)}
 				style:width="{Math.round(filament.remainingPct)}%"
 			></div>
 		</div>
 
-		<div class="flex items-center justify-between gap-2 text-xs">
+		<!-- A fixed minimum height (the height of a badge): every card is the same size, with or without badges -->
+		<div class="flex min-h-5 items-center justify-between gap-2 text-xs">
 			<span class={cn('tabular-nums', isLow && 'font-medium text-destructive')}>
-				{Math.round(filament.remainingG)} g
+				<AnimatedNumber value={filament.remainingG} /> g
 			</span>
 			<span class="flex items-center gap-1">
 				{#if isLow}
