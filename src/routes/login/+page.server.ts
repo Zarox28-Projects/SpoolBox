@@ -6,14 +6,21 @@ import { m } from '#lib/paraglide/messages.js';
 import { loginSchema } from '#lib/schemas/auth.js';
 import { setSessionCookie } from '#lib/server/auth/cookie.js';
 import { safeRedirectTarget } from '#lib/server/auth/guard.js';
+import { getActiveOidcConfig } from '#lib/server/auth/oidc-config.js';
 import { login } from '#lib/server/auth/service.js';
 
 import type { Actions, PageServerLoad } from './$types';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
-	if (locals.user) redirect(303, safeRedirectTarget(url.searchParams.get('redirectTo')));
+	const redirectTo = safeRedirectTarget(url.searchParams.get('redirectTo'));
+	if (locals.user) redirect(303, redirectTo);
 
-	return { form: await superValidate(zod4(loginSchema)) };
+	return {
+		form: await superValidate(zod4(loginSchema)),
+		oidcEnabled: getActiveOidcConfig() !== null,
+		oidcError: url.searchParams.get('error'),
+		redirectTo
+	};
 };
 
 export const actions: Actions = {

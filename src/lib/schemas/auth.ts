@@ -34,3 +34,20 @@ export const passwordSchema = z
 		error: () => m.err_password_mismatch(),
 		path: ['confirm']
 	});
+
+const requiredText = (max: number) =>
+	z
+		.string({ error: () => m.err_required() })
+		.trim()
+		.min(1, { error: () => m.err_required() })
+		.max(max, { error: () => m.err_too_long({ max }) });
+
+// The secret can stay empty when one is already saved: it is then kept as it is
+export const oidcSchema = z.object({
+	enabled: z.boolean(),
+	issuer: requiredText(300).refine((value) => /^https?:\/\/\S+$/i.test(value), {
+		error: () => m.err_invalid_url()
+	}),
+	clientId: requiredText(200),
+	clientSecret: z.string().trim().max(500)
+});

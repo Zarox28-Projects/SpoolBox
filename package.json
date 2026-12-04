@@ -43,6 +43,7 @@
 		"eslint-plugin-svelte": "^3.24.1",
 		"formsnap": "^2.1.0",
 		"globals": "^17.15.0",
+		"jose": "^6.2.19",
 		"mode-watcher": "^1.1.0",
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.2.0",
@@ -60,6 +61,7 @@
 	},
 	"dependencies": {
 		"@fontsource-variable/bricolage-grotesque": "^5.3.0",
+		"openid-client": "^6.9.1",
 		"pino": "^10.4.0",
 		"pino-pretty": "^13.2.0",
 		"svelte-dnd-action": "^0.9.81",
