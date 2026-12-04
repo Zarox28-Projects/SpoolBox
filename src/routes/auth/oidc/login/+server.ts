@@ -29,5 +29,6 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		maxAge: 10 * 60
 	});
 
-	redirect(303, started.url.toString());
+	// redirect() refuses external addresses, so the response is built by hand
+	return new Response(null, { status: 303, headers: { location: started.url.toString() } });
 };

@@ -36,13 +36,37 @@
 
 	let copied = $state(false);
 
+	function copyWithSelection(text: string): boolean {
+		const area = document.createElement('textarea');
+		area.value = text;
+		area.setAttribute('readonly', '');
+		area.style.position = 'fixed';
+		area.style.opacity = '0';
+		document.body.append(area);
+		area.select();
+		const done = document.execCommand('copy');
+		area.remove();
+		return done;
+	}
+
 	async function copyRedirectUri() {
+		let done = false;
+
 		try {
-			await navigator.clipboard.writeText(redirectUri);
+			if (window.isSecureContext && navigator.clipboard) {
+				await navigator.clipboard.writeText(redirectUri);
+				done = true;
+			}
+		} catch {
+			// Falls through to the selection method below
+		}
+
+		// Plain HTTP on a local address has no clipboard API
+		if (!done) done = copyWithSelection(redirectUri);
+
+		if (done) {
 			copied = true;
 			setTimeout(() => (copied = false), 1500);
-		} catch {
-			// Clipboard access needs HTTPS: the address stays selectable in the field
 		}
 	}
 </script>
