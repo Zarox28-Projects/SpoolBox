@@ -11,22 +11,20 @@
 	let quantity = $derived(support.quantity);
 </script>
 
-<li class="flex items-center justify-between gap-3 px-3 py-2">
-	<span class="flex min-w-0 flex-wrap items-center gap-2">
-		<span class="truncate">{support.name}</span>
-		<Badge variant="secondary">{support.weightG} g</Badge>
-		<Badge variant="outline">
-			{m.inventory_used({ used: support.used, total: quantity })}
-		</Badge>
-	</span>
-	<span class="flex shrink-0 items-center gap-2">
-		<QuantityStepper
-			action="?/quantity"
-			bind:value={quantity}
-			saved={support.quantity}
-			min={support.used}
-			fields={{ id: support.id }}
-		/>
-		<DeleteConfirm action="?/deleteSupport" id={support.id} name={support.name} />
-	</span>
-</li>
+<span class="flex min-w-0 flex-wrap items-center gap-2">
+	<span class="truncate">{support.name}</span>
+	<Badge variant="secondary">{support.weightG} g</Badge>
+	<Badge variant="outline">
+		{m.inventory_used({ used: support.used, total: quantity })}
+	</Badge>
+</span>
+<span class="flex shrink-0 items-center gap-2">
+	<QuantityStepper
+		action="?/quantity"
+		bind:value={quantity}
+		saved={support.quantity}
+		min={support.used}
+		fields={{ id: support.id }}
+	/>
+	<DeleteConfirm action="?/deleteSupport" id={support.id} name={support.name} />
+</span>
