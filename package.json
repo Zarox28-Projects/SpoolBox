@@ -4,7 +4,6 @@
 	"private": true,
 	"type": "module",
 	"imports": {
-		"#lib": "./src/lib/index.js",
 		"#lib/*": "./src/lib/*"
 	},
 	"scripts": {
@@ -21,7 +20,8 @@
 		"clean": "rm -rf .svelte-kit build node_modules data/*",
 		"db:seed": "bun scripts/db.ts seed",
 		"db:clear": "bun scripts/db.ts clear",
-		"db:fresh": "bun scripts/db.ts clear --yes && bun scripts/db.ts seed"
+		"db:fresh": "bun scripts/db.ts clear --yes && bun scripts/db.ts seed",
+		"test": "bun test"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.1.1",
@@ -41,7 +41,7 @@
 		"eslint-config-prettier": "^10.1.9",
 		"eslint-plugin-svelte": "^3.24.1",
 		"formsnap": "^2.1.0",
-		"globals": "^17.14.0",
+		"globals": "^17.15.0",
 		"mode-watcher": "^1.1.0",
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.2.0",

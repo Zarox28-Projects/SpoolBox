@@ -165,5 +165,16 @@
 	"import_confirm_title": "Replace all your data?",
 	"import_file_summary": "Backup from {date}: {filaments} filaments, {brands} brands, {supports} spool supports.",
 	"import_confirm_description": "This replaces your current {filaments} filaments, {brands} brands and {supports} spool supports. It cannot be undone, so export first if in doubt.",
-	"import_confirm_action": "Import and replace"
+	"import_confirm_action": "Import and replace",
+	"moved_to": "Moved to {place}",
+	"swapped_with": "Swapped with {name}",
+	"undo": "Undo",
+	"undo_done": "Move undone",
+	"undo_failed": "Could not undo: the place is taken",
+	"error_404_title": "Page not found",
+	"error_404_description": "This page does not exist or has been moved.",
+	"error_generic_title": "Something went wrong",
+	"error_generic_description": "Something went wrong while loading this page. Try again, and check the server logs if it keeps happening.",
+	"back_to_board": "Back to the board",
+	"reload": "Reload"
 }

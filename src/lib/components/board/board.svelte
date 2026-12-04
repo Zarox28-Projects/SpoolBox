@@ -14,6 +14,7 @@
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { SLOT_CAPACITY, type Location } from '#lib/constants.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { placementLabel } from '#lib/place-label.js';
 	import type { Placement } from '#lib/schemas/filament.js';
 	import type {
 		Brand,
@@ -39,6 +40,9 @@
 		colors: ColorPreset[];
 		coreInventory: CoreInventory;
 	} = $props();
+
+	// How long the "Undo" button stays on screen after a move
+	const UNDO_WINDOW_MS = 4000;
 
 	// The spool that was just placed, shared with the cards through the context
 	let landedId = $state<number | null>(null);
@@ -85,6 +89,12 @@
 			: '';
 	};
 
+	// Where a spool is according to the last data loaded from the server
+	const placementOf = (id: number): Placement | null => {
+		const filament = filaments.find((item) => item.id === id);
+		return filament ? { location: filament.location, slot: filament.slot } : null;
+	};
+
 	// The spool being edited in the dialog; closes by itself if the spool is deleted
 	let editing = $state<Filament | null>(null);
 	$effect(() => {
@@ -94,8 +104,8 @@
 	// A drop on an occupied slot waits here for the user's confirmation
 	let pending = $state<{ id: number; target: Placement; occupantName: string } | null>(null);
 
-	async function requestMove(id: number, target: Placement, swap = false) {
-		let moved = false;
+	// Sends a move to the server. Resolves with null when the request itself failed.
+	async function sendMove(id: number, target: Placement, swap: boolean) {
 		try {
 			const response = await fetch(`/api/filaments/${id}/move`, {
 				method: 'POST',
@@ -103,19 +113,65 @@
 				body: JSON.stringify({ target, swap })
 			});
 			if (!response.ok) throw new Error(`Move failed with status ${response.status}`);
-
-			const result = (await response.json()) as MoveResult;
-			if (result.status === 'occupied') {
-				pending = { id, target, occupantName: nameOf(result.occupantId) };
-				return;
-			}
-			moved = result.status === 'moved';
-			if (!moved) toast.error(m.move_failed());
+			return (await response.json()) as MoveResult;
 		} catch {
-			toast.error(m.move_failed());
+			return null;
 		}
+	}
+
+	async function requestMove(id: number, target: Placement, swap = false, occupantName = '') {
+		// Read before the request: the data reloads afterwards and the old place is gone
+		const from = placementOf(id);
+		const result = await sendMove(id, target, swap);
+
+		if (result?.status === 'occupied') {
+			pending = { id, target, occupantName: nameOf(result.occupantId) };
+			return;
+		}
+
 		await invalidateAll();
-		if (moved) flash(id);
+
+		if (result?.status !== 'moved') {
+			toast.error(m.move_failed());
+			return;
+		}
+
+		flash(id);
+		if (from) offerUndo(id, from, target, swap, occupantName);
+	}
+
+	function offerUndo(
+		id: number,
+		from: Placement,
+		to: Placement,
+		swapped: boolean,
+		occupantName: string
+	) {
+		const message = swapped
+			? m.swapped_with({ name: occupantName })
+			: m.moved_to({ place: placementLabel(to) });
+
+		toast.success(message, {
+			duration: UNDO_WINDOW_MS,
+			class: 'undo-toast',
+			// Read by the countdown bar in layout.css, so it lasts as long as the message
+			style: `--undo-duration: ${UNDO_WINDOW_MS}ms`,
+			action: { label: m.undo(), onClick: () => void undo(id, from, swapped) }
+		});
+	}
+
+	// A simple move goes back to where it came from, and fails if the place was taken since.
+	// A swap is swapped again by the same call.
+	async function undo(id: number, back: Placement, swapped: boolean) {
+		const result = await sendMove(id, back, swapped);
+		await invalidateAll();
+
+		if (result?.status === 'moved') {
+			flash(id);
+			toast.success(m.undo_done());
+		} else {
+			toast.error(m.undo_failed());
+		}
 	}
 
 	function handleDrop(id: number, target: Placement) {
@@ -127,9 +183,9 @@
 
 	async function confirmSwap() {
 		if (!pending) return;
-		const { id, target } = pending;
+		const { id, target, occupantName } = pending;
 		pending = null;
-		await requestMove(id, target, true);
+		await requestMove(id, target, true, occupantName);
 	}
 
 	async function cancelSwap() {

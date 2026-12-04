@@ -151,3 +151,74 @@
 		animation: none;
 	}
 }
+
+/* Countdown bar of the undo message: it shrinks from right to left while the message lasts */
+@keyframes undo-countdown {
+	from {
+		background-size: 100% 3px;
+	}
+	to {
+		background-size: 0% 3px;
+	}
+}
+
+/* The selector is as specific as Sonner's own, so its background shorthand does not win */
+[data-sonner-toast][data-styled='true'].undo-toast {
+	background-image: linear-gradient(var(--primary), var(--primary));
+	background-repeat: no-repeat;
+	background-position: left bottom;
+	background-size: 100% 3px;
+	animation: undo-countdown var(--undo-duration, 6s) linear forwards;
+}
+
+/* Sonner pauses its timer while the pointer is on the messages: the bar follows */
+[data-sonner-toast].undo-toast:hover {
+	animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-sonner-toast][data-styled='true'].undo-toast {
+		background-image: none;
+		animation: none;
+	}
+}
+
+/* A small bounce when a toast comes in: the curve goes slightly past its final position, then settles.
+   Only for the mounted state, so leaving and swiping are untouched. */
+[data-sonner-toast][data-mounted='true']:not([data-removed='true']):not([data-swiping='true']) {
+	transition:
+		transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1),
+		opacity 300ms ease,
+		height 400ms ease,
+		box-shadow 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-sonner-toast][data-mounted='true']:not([data-removed='true']):not([data-swiping='true']) {
+		transition:
+			transform 200ms ease,
+			opacity 200ms ease,
+			height 200ms ease,
+			box-shadow 200ms ease;
+	}
+}
+
+/* Leaving: the toast pulls back a little before it goes. Short on purpose, because Sonner
+   removes the element about 200 ms after marking it as removed. */
+[data-sonner-toast][data-removed='true']:not([data-swipe-out='true']) {
+	transition:
+		transform 200ms cubic-bezier(0.36, 0, 0.66, -0.56),
+		opacity 200ms ease-in;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	[data-sonner-toast][data-removed='true']:not([data-swipe-out='true']) {
+		transition:
+			transform 150ms ease,
+			opacity 150ms ease;
+	}
+}
+
+html {
+	overflow-x: clip;
+}

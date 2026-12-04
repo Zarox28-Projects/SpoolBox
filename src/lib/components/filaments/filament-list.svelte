@@ -92,13 +92,21 @@
 		lowOnly = false;
 	}
 
+	const LOCATIONS = [
+		{ value: 'buffer', label: () => m.zone_buffer() },
+		{ value: 'ams', label: () => m.loc_ams_short() },
+		{ value: 'sh01', label: () => m.loc_sh01_short() },
+		{ value: 'storage', label: () => m.zone_storage() }
+	] as const;
+
+	// Only the places that hold at least one spool, like the materials
 	const locationItems = $derived([
 		{ value: 'all', label: m.filter_all_locations() },
-		{ value: 'buffer', label: m.zone_buffer() },
-		{ value: 'ams', label: m.loc_ams_short() },
-		{ value: 'sh01', label: m.loc_sh01_short() },
-		{ value: 'storage', label: m.zone_storage() }
+		...LOCATIONS.filter((place) =>
+			filaments.some((filament) => filament.location === place.value)
+		).map((place) => ({ value: place.value, label: place.label() }))
 	]);
+
 	// Only the materials you actually own
 	const materialItems = $derived([
 		{ value: 'all', label: m.filter_all_materials() },
@@ -106,6 +114,17 @@
 			(item) => ({ value: item, label: item })
 		)
 	]);
+
+	// A filter on a place or a material that no longer holds any spool goes back to "all"
+	$effect(() => {
+		if (location !== 'all' && !locationItems.some((item) => item.value === location)) {
+			location = 'all';
+		}
+		if (material !== 'all' && !materialItems.some((item) => item.value === material)) {
+			material = 'all';
+		}
+	});
+
 	const sortItems = $derived([
 		{ value: 'newest', label: m.sort_newest() },
 		{ value: 'oldest', label: m.sort_oldest() },
@@ -187,7 +206,7 @@
 			{m.no_results()}
 		</p>
 	{:else}
-		<div class="overflow-x-auto rounded-xl border">
+		<div class="relative overflow-x-auto overscroll-x-none rounded-xl border">
 			<table class="w-full text-sm">
 				<thead class="border-b bg-muted/40 text-left text-xs text-muted-foreground uppercase">
 					<tr>
@@ -206,17 +225,13 @@
 						{@const support = supportName(filament)}
 						<tr class="hover:bg-muted/40">
 							<td class="px-3 py-2">
-								<button
-									type="button"
-									onclick={() => (editing = filament)}
-									class="flex w-full items-center gap-3 text-left"
-								>
+								<div class="flex w-full items-center gap-3">
 									<SpoolIcon
 										color={filament.colorHex}
 										material={filament.material}
-										class="size-9"
+										class="size-9 shrink-0"
 									/>
-									<span class="min-w-0">
+									<div class="min-w-0">
 										<span class="block truncate font-medium">
 											{filament.brandName}
 											{filament.material}
@@ -224,8 +239,21 @@
 										<span class="block truncate text-xs text-muted-foreground">
 											{[filament.line, colorLabel(filament.colorName)].filter(Boolean).join(' · ')}
 										</span>
-									</span>
-								</button>
+										<!-- Support and core columns are hidden below md: show them under the name -->
+										<span
+											class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground md:hidden"
+										>
+											{#if support}
+												<span class="truncate">{support}</span>
+												{#if filament.hasCore}
+													<Badge variant="secondary">{m.core_badge()}</Badge>
+												{/if}
+											{:else}
+												<Badge variant="outline">{m.refill_badge()}</Badge>
+											{/if}
+										</span>
+									</div>
+								</div>
 							</td>
 							<td class="px-3 py-2 whitespace-nowrap">
 								<Badge

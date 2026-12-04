@@ -101,14 +101,6 @@ export function setSupportQuantity(id: number, quantity: number): QuantityResult
 	return changes > 0 ? 'updated' : 'not-found';
 }
 
-export function updateSupport(id: number, name: string, weightG: number): boolean {
-	return (
-		db
-			.query('UPDATE spool_supports SET name = $name, weight_g = $weightG WHERE id = $id')
-			.run({ id, name, weightG }).changes > 0
-	);
-}
-
 export function deleteSupport(id: number): DeleteResult {
 	try {
 		return db.query('DELETE FROM spool_supports WHERE id = $id').run({ id }).changes > 0

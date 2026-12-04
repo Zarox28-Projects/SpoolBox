@@ -84,6 +84,7 @@ The app is then available on <http://localhost:3000>. Migrations are applied aut
 | `bun run db:seed`  | Add demo data (refuses to run on a non-empty database) |
 | `bun run db:clear` | Delete all data, after confirmation                    |
 | `bun run db:fresh` | Clear, then seed                                       |
+| `bun test`         | Run the tests (in `tests/`, on an in-memory database)  |
 
 ## Configuration
 
