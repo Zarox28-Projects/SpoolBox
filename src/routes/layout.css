@@ -127,3 +127,27 @@
 		@apply font-sans;
 	}
 }
+
+/* The spool that was just placed: a ring that fades out */
+@keyframes landed {
+	from {
+		box-shadow:
+			0 0 0 3px var(--primary),
+			0 0 16px 3px var(--primary);
+	}
+	to {
+		box-shadow:
+			0 0 0 3px transparent,
+			0 0 16px 3px transparent;
+	}
+}
+
+.landed {
+	animation: landed 900ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.landed {
+		animation: none;
+	}
+}

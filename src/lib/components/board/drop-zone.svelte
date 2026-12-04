@@ -53,6 +53,7 @@
 		</div>
 	{/if}
 
+	<!-- 6.75rem = the height of a zone holding one card (92px card + 16px of padding and border) -->
 	<div
 		use:dndzone={{
 			items: zoneItems,
@@ -64,7 +65,7 @@
 		onconsider={handleConsider}
 		onfinalize={handleFinalize}
 		class={cn(
-			'min-h-[6.5rem] flex-1 rounded-xl border-2 border-dashed p-1.5 transition-colors',
+			'min-h-[6.75rem] flex-1 rounded-xl border-2 border-dashed p-1.5 transition-colors',
 			className
 		)}
 	>

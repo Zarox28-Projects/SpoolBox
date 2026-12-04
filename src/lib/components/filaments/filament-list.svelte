@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Check, Pencil, Search, X } from '@lucide/svelte';
 
+	import AnimatedNumber from '#lib/components/animated-number.svelte';
 	import EditDialog from '#lib/components/board/edit-dialog.svelte';
 	import SpoolIcon from '#lib/components/board/spool-icon.svelte';
 	import FilterSelect from '#lib/components/filaments/filter-select.svelte';
@@ -240,12 +241,16 @@
 								<div class="flex min-w-32 flex-col gap-1">
 									<div class="h-1.5 overflow-hidden rounded-full bg-muted">
 										<div
-											class={cn('h-full rounded-full', isLow ? 'bg-destructive' : 'bg-primary')}
+											class={cn(
+												'h-full rounded-full transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none',
+												isLow ? 'bg-destructive' : 'bg-primary'
+											)}
 											style:width="{Math.round(filament.remainingPct)}%"
 										></div>
 									</div>
 									<span class={cn('text-xs tabular-nums', isLow && 'font-medium text-destructive')}>
-										{Math.round(filament.remainingG)} g · {Math.round(filament.remainingPct)} %
+										<AnimatedNumber value={filament.remainingG} /> g ·
+										<AnimatedNumber value={filament.remainingPct} /> %
 										{#if isLow}· {m.low_stock()}{/if}
 									</span>
 								</div>
