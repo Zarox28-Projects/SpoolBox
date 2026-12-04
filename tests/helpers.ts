@@ -12,6 +12,8 @@ export function resetDatabase(): void {
 	db.run('DELETE FROM brands');
 	db.run('DELETE FROM settings');
 	db.run("INSERT INTO settings (key, value) VALUES ('low_stock_percent', '10')");
+	db.run('DELETE FROM sessions');
+	db.run('DELETE FROM users');
 }
 
 export function filamentInput(overrides: Partial<FilamentInput> = {}): FilamentInput {

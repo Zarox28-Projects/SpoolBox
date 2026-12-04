@@ -11,17 +11,18 @@
 		"build": "bunx --bun vite build",
 		"preview": "bunx --bun vite preview",
 		"start": "bun ./build",
-		"prepare": "svelte-kit sync || echo ''",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"lint": "eslint . --cache --cache-location .eslintcache",
 		"format": "prettier --write .",
 		"format:check": "prettier --check .",
-		"clean": "rm -rf .svelte-kit build node_modules data/*",
+		"test": "bun test",
 		"db:seed": "bun scripts/db.ts seed",
 		"db:clear": "bun scripts/db.ts clear",
 		"db:fresh": "bun scripts/db.ts clear --yes && bun scripts/db.ts seed",
-		"test": "bun test"
+		"auth:reset": "bun scripts/reset-auth.ts",
+		"clean": "rm -rf .svelte-kit build node_modules data/*",
+		"prepare": "svelte-kit sync || echo ''"
 	},
 	"devDependencies": {
 		"@eslint/compat": "^2.1.1",

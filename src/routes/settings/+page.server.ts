@@ -3,12 +3,15 @@ import { setError, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
 import { m } from '#lib/paraglide/messages.js';
+import { passwordSchema, usernameSchema } from '#lib/schemas/auth.js';
 import {
 	brandInputSchema,
 	lowStockSchema,
 	quantityPostSchema,
 	supportInputSchema
 } from '#lib/schemas/catalog.js';
+import { changePassword, renameUser } from '#lib/server/auth/service.js';
+import { SESSION_COOKIE } from '#lib/server/auth/sessions.js';
 import { createLogger } from '#lib/server/logger.js';
 import {
 	createSupport,
@@ -29,7 +32,7 @@ import type { Actions, PageServerLoad } from './$types';
 
 const log = createLogger({ module: 'settings' });
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
 	const coreInventory = getCoreInventory();
 
 	return {
@@ -41,7 +44,11 @@ export const load: PageServerLoad = async () => {
 		lowStockForm: await superValidate({ percent: getLowStockPercent() }, zod4(lowStockSchema), {
 			id: 'low-stock'
 		}),
-		counts: getDataCounts()
+		counts: getDataCounts(),
+		usernameForm: await superValidate({ username: locals.user!.username }, zod4(usernameSchema), {
+			id: 'username'
+		}),
+		passwordForm: await superValidate(zod4(passwordSchema), { id: 'password' })
 	};
 };
 
@@ -125,6 +132,30 @@ export const actions: Actions = {
 
 		setLowStockPercent(form.data.percent);
 		log.info({ percent: form.data.percent }, 'Low stock threshold updated');
+		return { form };
+	},
+
+	username: async ({ request, locals }) => {
+		const form = await superValidate(request, zod4(usernameSchema), { id: 'username' });
+		if (!form.valid) return fail(400, { form });
+
+		if (renameUser(locals.user!.id, form.data.username) === 'taken') {
+			return setError(form, 'username', m.err_name_taken());
+		}
+		return { form };
+	},
+
+	password: async ({ request, locals, cookies }) => {
+		const form = await superValidate(request, zod4(passwordSchema), { id: 'password' });
+		if (!form.valid) return fail(400, { form });
+
+		const result = await changePassword(
+			locals.user!.id,
+			form.data.current,
+			form.data.next,
+			cookies.get(SESSION_COOKIE) ?? null
+		);
+		if (result === 'wrong-password') return setError(form, 'current', m.err_password_wrong());
 		return { form };
 	}
 };

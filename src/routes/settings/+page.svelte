@@ -6,6 +6,7 @@
 	import { superForm } from 'sveltekit-superforms';
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
+	import AccountCard from '#lib/components/settings/account-card.svelte';
 	import DataCard from '#lib/components/settings/data-card.svelte';
 	import DeleteConfirm from '#lib/components/settings/delete-confirm.svelte';
 	import QuantityStepper from '#lib/components/settings/quantity-stepper.svelte';
@@ -62,6 +63,8 @@
 		<h1 class="text-2xl font-semibold">{m.settings_title()}</h1>
 		<p class="text-muted-foreground">{m.settings_description()}</p>
 	</header>
+
+	<AccountCard usernameForm={data.usernameForm} passwordForm={data.passwordForm} />
 
 	<Card.Root>
 		<Card.Header>
