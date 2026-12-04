@@ -1,10 +1,14 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 
 import { backupSchema, type Backup } from '#lib/schemas/backup.js';
+import {
+	getOrCreateBrand,
+	setCoreTotal,
+	setLowStockPercent
+} from '#lib/server/repositories/catalog.js';
+import { buildBackup, getDataCounts, importBackup } from '#lib/server/services/backup.js';
 
-import { getOrCreateBrand, setCoreTotal, setLowStockPercent } from '../repositories/catalog.ts';
-import { addFilament, addSupport, resetDatabase } from '../testing/helpers.ts';
-import { buildBackup, getDataCounts, importBackup } from './backup.ts';
+import { addFilament, addSupport, resetDatabase } from '../helpers.ts';
 
 beforeEach(resetDatabase);
 

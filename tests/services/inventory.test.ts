@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 
-import { setCoreTotal } from '../repositories/catalog.ts';
-import { addFilament, addSupport, formData, resetDatabase } from '../testing/helpers.ts';
-import { checkInventory } from './inventory.ts';
+import { setCoreTotal } from '#lib/server/repositories/catalog.js';
+import { checkInventory } from '#lib/server/services/inventory.js';
+
+import { addFilament, addSupport, formData, resetDatabase } from '../helpers.ts';
 
 beforeEach(resetDatabase);
 

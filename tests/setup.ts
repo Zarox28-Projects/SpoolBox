@@ -36,7 +36,7 @@ mock.module('#lib/server/logger.js', () => ({
 // The app applies its migrations through Vite's import.meta.glob, which Bun does not have:
 // the same SQL files are applied here, in order
 const { db } = await import('#lib/server/db/index.js');
-const directory = path.resolve(import.meta.dir, '../../../../migrations');
+const directory = path.resolve(import.meta.dir, '../migrations');
 
 for (const file of readdirSync(directory)
 	.filter((name) => name.endsWith('.sql'))

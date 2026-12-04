@@ -54,4 +54,5 @@ temp
 *.bak
 *.tmp
 .github
-**/*.test.ts
+tests
+bunfig.toml

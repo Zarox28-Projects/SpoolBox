@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 
-import { addFilament, addSupport, resetDatabase } from '../testing/helpers.ts';
 import {
 	createSupport,
 	deleteBrand,
@@ -13,7 +12,9 @@ import {
 	setCoreTotal,
 	setLowStockPercent,
 	setSupportQuantity
-} from './catalog.ts';
+} from '#lib/server/repositories/catalog.js';
+
+import { addFilament, addSupport, resetDatabase } from '../helpers.ts';
 
 beforeEach(resetDatabase);
 

@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 
-import { getFilament } from '../repositories/filaments.ts';
-import { addFilament, resetDatabase } from '../testing/helpers.ts';
-import { moveFilament } from './placement.ts';
+import { getFilament } from '#lib/server/repositories/filaments.js';
+import { moveFilament } from '#lib/server/services/placement.js';
+
+import { addFilament, resetDatabase } from '../helpers.ts';
 
 beforeEach(resetDatabase);
 

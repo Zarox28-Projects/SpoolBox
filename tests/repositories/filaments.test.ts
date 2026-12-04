@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 
-import { addFilament, addSupport, filamentInput, resetDatabase } from '../testing/helpers.ts';
-import { createFilament, deleteFilament, getFilament } from './filaments.ts';
+import { createFilament, deleteFilament, getFilament } from '#lib/server/repositories/filaments.js';
+
+import { addFilament, addSupport, filamentInput, resetDatabase } from '../helpers.ts';
 
 beforeEach(resetDatabase);
 

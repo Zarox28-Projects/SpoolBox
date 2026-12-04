@@ -1,9 +1,8 @@
 import type { FilamentFormData } from '#lib/schemas/filament-form.js';
 import type { FilamentInput, Placement } from '#lib/schemas/filament.js';
-
-import { db } from '../db/index.ts';
-import { createSupport, getOrCreateBrand } from '../repositories/catalog.ts';
-import { createFilament } from '../repositories/filaments.ts';
+import { db } from '#lib/server/db/index.js';
+import { createSupport, getOrCreateBrand } from '#lib/server/repositories/catalog.js';
+import { createFilament } from '#lib/server/repositories/filaments.js';
 
 // Empties the user data and puts the settings back to their initial state.
 // The default color palette, created by the migration, stays.
