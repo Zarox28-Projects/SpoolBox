@@ -3,12 +3,17 @@ import { setError, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
 import { m } from '#lib/paraglide/messages.js';
+import { oidcSchema, passwordSchema, usernameSchema } from '#lib/schemas/auth.js';
 import {
 	brandInputSchema,
 	lowStockSchema,
 	quantityPostSchema,
 	supportInputSchema
 } from '#lib/schemas/catalog.js';
+import { getOidcConfig, saveOidcConfig } from '#lib/server/auth/oidc-config.js';
+import { checkProvider, clearOidcCache } from '#lib/server/auth/oidc.js';
+import { changePassword, renameUser } from '#lib/server/auth/service.js';
+import { SESSION_COOKIE } from '#lib/server/auth/sessions.js';
 import { createLogger } from '#lib/server/logger.js';
 import {
 	createSupport,
@@ -29,8 +34,10 @@ import type { Actions, PageServerLoad } from './$types';
 
 const log = createLogger({ module: 'settings' });
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals, url }) => {
 	const coreInventory = getCoreInventory();
+
+	const oidc = getOidcConfig();
 
 	return {
 		brands: listBrands(),
@@ -41,7 +48,24 @@ export const load: PageServerLoad = async () => {
 		lowStockForm: await superValidate({ percent: getLowStockPercent() }, zod4(lowStockSchema), {
 			id: 'low-stock'
 		}),
-		counts: getDataCounts()
+		counts: getDataCounts(),
+		usernameForm: await superValidate({ username: locals.user!.username }, zod4(usernameSchema), {
+			id: 'username'
+		}),
+		passwordForm: await superValidate(zod4(passwordSchema), { id: 'password' }),
+		oidcForm: await superValidate(
+			{
+				enabled: oidc?.enabled ?? false,
+				issuer: oidc?.issuer ?? '',
+				clientId: oidc?.clientId ?? '',
+				clientSecret: ''
+			},
+			zod4(oidcSchema),
+			{ id: 'oidc', errors: false }
+		),
+		oidcRedirectUri: `${url.origin}/auth/oidc/callback`,
+		oidcHasSecret: oidc !== null,
+		oidcLinked: locals.user!.oidcSubject !== null
 	};
 };
 
@@ -125,6 +149,58 @@ export const actions: Actions = {
 
 		setLowStockPercent(form.data.percent);
 		log.info({ percent: form.data.percent }, 'Low stock threshold updated');
+		return { form };
+	},
+
+	username: async ({ request, locals }) => {
+		const form = await superValidate(request, zod4(usernameSchema), { id: 'username' });
+		if (!form.valid) return fail(400, { form });
+
+		if (renameUser(locals.user!.id, form.data.username) === 'taken') {
+			return setError(form, 'username', m.err_name_taken());
+		}
+		return { form };
+	},
+
+	password: async ({ request, locals, cookies }) => {
+		const form = await superValidate(request, zod4(passwordSchema), { id: 'password' });
+		if (!form.valid) return fail(400, { form });
+
+		const result = await changePassword(
+			locals.user!.id,
+			form.data.current,
+			form.data.next,
+			cookies.get(SESSION_COOKIE) ?? null
+		);
+		if (result === 'wrong-password') return setError(form, 'current', m.err_password_wrong());
+		return { form };
+	},
+
+	oidc: async ({ request }) => {
+		const form = await superValidate(request, zod4(oidcSchema), { id: 'oidc' });
+		if (!form.valid) return fail(400, { form });
+
+		// An empty secret keeps the one already saved
+		const clientSecret = form.data.clientSecret || getOidcConfig()?.clientSecret || '';
+		if (!clientSecret) return setError(form, 'clientSecret', m.err_oidc_secret_required());
+
+		const config = {
+			enabled: form.data.enabled,
+			issuer: form.data.issuer,
+			clientId: form.data.clientId,
+			clientSecret
+		};
+
+		// Refuse a configuration the provider does not answer to, so login cannot be broken by a typo
+		if (!(await checkProvider(config))) {
+			return setError(form, 'issuer', m.err_oidc_unreachable());
+		}
+
+		saveOidcConfig(config);
+		clearOidcCache();
+		log.info({ issuer: config.issuer, enabled: config.enabled }, 'OIDC configuration saved');
+
+		form.data.clientSecret = '';
 		return { form };
 	}
 };

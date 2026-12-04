@@ -102,7 +102,8 @@
 	});
 
 	// A drop on an occupied slot waits here for the user's confirmation
-	let pending = $state<{ id: number; target: Placement; occupantName: string } | null>(null);
+	type Occupant = { id: number; name: string };
+	let pending = $state<{ id: number; target: Placement; occupant: Occupant } | null>(null);
 
 	// Sends a move to the server. Resolves with null when the request itself failed.
 	async function sendMove(id: number, target: Placement, swap: boolean) {
@@ -119,13 +120,22 @@
 		}
 	}
 
-	async function requestMove(id: number, target: Placement, swap = false, occupantName = '') {
+	async function requestMove(
+		id: number,
+		target: Placement,
+		swap = false,
+		occupant: Occupant | null = null
+	) {
 		// Read before the request: the data reloads afterwards and the old place is gone
 		const from = placementOf(id);
 		const result = await sendMove(id, target, swap);
 
 		if (result?.status === 'occupied') {
-			pending = { id, target, occupantName: nameOf(result.occupantId) };
+			pending = {
+				id,
+				target,
+				occupant: { id: result.occupantId, name: nameOf(result.occupantId) }
+			};
 			return;
 		}
 
@@ -137,18 +147,12 @@
 		}
 
 		flash(id);
-		if (from) offerUndo(id, from, target, swap, occupantName);
+		if (from) offerUndo(id, from, target, swap ? occupant : null);
 	}
 
-	function offerUndo(
-		id: number,
-		from: Placement,
-		to: Placement,
-		swapped: boolean,
-		occupantName: string
-	) {
-		const message = swapped
-			? m.swapped_with({ name: occupantName })
+	function offerUndo(id: number, from: Placement, to: Placement, occupant: Occupant | null) {
+		const message = occupant
+			? m.swapped_with({ name: occupant.name })
 			: m.moved_to({ place: placementLabel(to) });
 
 		toast.success(message, {
@@ -156,17 +160,31 @@
 			class: 'undo-toast',
 			// Read by the countdown bar in layout.css, so it lasts as long as the message
 			style: `--undo-duration: ${UNDO_WINDOW_MS}ms`,
-			action: { label: m.undo(), onClick: () => void undo(id, from, swapped) }
+			action: { label: m.undo(), onClick: () => void undo(id, from, to, occupant?.id ?? null) }
 		});
 	}
 
 	// A simple move goes back to where it came from, and fails if the place was taken since.
-	// A swap is swapped again by the same call.
-	async function undo(id: number, back: Placement, swapped: boolean) {
-		const result = await sendMove(id, back, swapped);
+	async function undo(id: number, from: Placement, to: Placement, occupantId: number | null) {
+		const moved = async (target: Placement, swapId: number, swap: boolean) =>
+			(await sendMove(swapId, target, swap))?.status === 'moved';
+
+		let done: boolean;
+
+		if (occupantId === null) {
+			done = await moved(from, id, false);
+		} else if (from.slot !== null) {
+			// Both spools were in slots: swapping again puts each one back
+			done = await moved(from, id, true);
+		} else {
+			// The spool came from the buffer or storage, which have no slot to swap with: it goes
+			// back first, which frees the slot for the spool it had replaced
+			done = (await moved(from, id, false)) && (await moved(to, occupantId, false));
+		}
+
 		await invalidateAll();
 
-		if (result?.status === 'moved') {
+		if (done) {
 			flash(id);
 			toast.success(m.undo_done());
 		} else {
@@ -183,9 +201,9 @@
 
 	async function confirmSwap() {
 		if (!pending) return;
-		const { id, target, occupantName } = pending;
+		const { id, target, occupant } = pending;
 		pending = null;
-		await requestMove(id, target, true, occupantName);
+		await requestMove(id, target, true, occupant);
 	}
 
 	async function cancelSwap() {
@@ -307,7 +325,7 @@
 		<AlertDialog.Header>
 			<AlertDialog.Title>{m.swap_title()}</AlertDialog.Title>
 			<AlertDialog.Description>
-				{m.swap_description({ name: pending?.occupantName ?? '' })}
+				{m.swap_description({ name: pending?.occupant.name ?? '' })}
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
