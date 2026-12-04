@@ -184,9 +184,12 @@ export const actions: Actions = {
 		const clientSecret = form.data.clientSecret || getOidcConfig()?.clientSecret || '';
 		if (!clientSecret) return setError(form, 'clientSecret', m.err_oidc_secret_required());
 
+		// The discovery address is accepted too: only the issuer is kept
+		const issuer = form.data.issuer.replace(/\/\.well-known\/openid-configuration\/?$/, '/');
+
 		const config = {
 			enabled: form.data.enabled,
-			issuer: form.data.issuer,
+			issuer,
 			clientId: form.data.clientId,
 			clientSecret
 		};
@@ -201,6 +204,8 @@ export const actions: Actions = {
 		log.info({ issuer: config.issuer, enabled: config.enabled }, 'OIDC configuration saved');
 
 		form.data.clientSecret = '';
+		form.data.issuer = issuer;
+
 		return { form };
 	}
 };
