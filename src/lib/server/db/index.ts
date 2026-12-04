@@ -2,6 +2,7 @@ import { Database } from 'bun:sqlite';
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 
+import { building } from '$app/env';
 import { DATABASE_PATH } from '$app/env/private';
 
 import { createLogger } from '#lib/server/logger.js';
@@ -23,4 +24,8 @@ function open(): Database {
 // Cache the connection on globalThis so dev-mode HMR does not open a new one on every reload
 const globalForDb = globalThis as typeof globalThis & { __spoolboxDb?: Database };
 
-export const db = (globalForDb.__spoolboxDb ??= open());
+// During `vite build`, SvelteKit loads the server modules to analyse the routes: no database must
+// be opened then. Nothing uses `db` at import time, only inside functions called at runtime.
+export const db: Database = building
+	? (undefined as unknown as Database)
+	: (globalForDb.__spoolboxDb ??= open());
