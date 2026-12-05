@@ -14,6 +14,7 @@
 	import SettingsCard from '#lib/components/settings/settings-card.svelte';
 	import SettingsNav from '#lib/components/settings/settings-nav.svelte';
 	import SupportRow from '#lib/components/settings/support-row.svelte';
+	import TextField from '#lib/components/text-field.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
@@ -98,24 +99,18 @@
 			{#if active === 'catalog'}
 				<SettingsCard icon={Tag} title={m.brands_title()} description={m.brands_description()}>
 					<form method="POST" action="?/createBrand" use:brandEnhance novalidate>
-						<Form.Field form={brandForm} name="name">
-							<Form.Control>
-								{#snippet children({ props })}
-									<Form.Label>{m.brand_name()}</Form.Label>
-									<div class="flex gap-2">
-										<Input
-											{...props}
-											class="flex-1"
-											bind:value={$brandData.name}
-											placeholder={m.brand_name_placeholder()}
-											autocomplete="off"
-										/>
-										<Button type="submit">{m.add()}</Button>
-									</div>
-								{/snippet}
-							</Form.Control>
-							<Form.FieldErrors />
-						</Form.Field>
+						<TextField
+							form={brandForm}
+							name="name"
+							label={m.brand_name()}
+							bind:value={$brandData.name}
+							placeholder={m.brand_name_placeholder()}
+							autocomplete="off"
+						>
+							{#snippet after()}
+								<Button type="submit">{m.add()}</Button>
+							{/snippet}
+						</TextField>
 					</form>
 
 					<ItemList items={data.brands} key={(brand) => brand.id}>

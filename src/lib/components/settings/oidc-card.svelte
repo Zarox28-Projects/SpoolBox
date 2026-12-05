@@ -7,9 +7,8 @@
 	import CopyField from '#lib/components/settings/copy-field.svelte';
 	import SettingsCard from '#lib/components/settings/settings-card.svelte';
 	import SwitchRow from '#lib/components/settings/switch-row.svelte';
+	import TextField from '#lib/components/text-field.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Form from '#lib/components/ui/form/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { oidcSchema } from '#lib/schemas/auth.js';
 
@@ -40,49 +39,35 @@
 	<CopyField value={redirectUri} label={m.oidc_redirect_uri()} hint={m.oidc_redirect_hint()} />
 
 	<form method="POST" action="?/oidc" use:enhance novalidate class="flex flex-col gap-4">
-		<Form.Field {form} name="issuer">
-			<Form.Control>
-				{#snippet children({ props })}
-					<Form.Label>{m.oidc_issuer()}</Form.Label>
-					<Input
-						{...props}
-						bind:value={$data.issuer}
-						placeholder="https://authentik.example.com/application/o/spoolbox/"
-						autocomplete="off"
-						spellcheck="false"
-					/>
-				{/snippet}
-			</Form.Control>
-			<Form.Description>{m.oidc_issuer_hint()}</Form.Description>
-			<Form.FieldErrors />
-		</Form.Field>
+		<TextField
+			{form}
+			name="issuer"
+			label={m.oidc_issuer()}
+			description={m.oidc_issuer_hint()}
+			bind:value={$data.issuer}
+			placeholder="https://authentik.example.com/application/o/spoolbox/"
+			autocomplete="off"
+			spellcheck="false"
+		/>
 
 		<div class="grid gap-4 sm:grid-cols-2">
-			<Form.Field {form} name="clientId">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label>{m.oidc_client_id()}</Form.Label>
-						<Input {...props} bind:value={$data.clientId} autocomplete="off" spellcheck="false" />
-					{/snippet}
-				</Form.Control>
-				<Form.FieldErrors />
-			</Form.Field>
-
-			<Form.Field {form} name="clientSecret">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label>{m.oidc_client_secret()}</Form.Label>
-						<Input
-							{...props}
-							type="password"
-							bind:value={$data.clientSecret}
-							placeholder={hasSecret ? m.oidc_secret_kept() : ''}
-							autocomplete="off"
-						/>
-					{/snippet}
-				</Form.Control>
-				<Form.FieldErrors />
-			</Form.Field>
+			<TextField
+				{form}
+				name="clientId"
+				label={m.oidc_client_id()}
+				bind:value={$data.clientId}
+				autocomplete="off"
+				spellcheck="false"
+			/>
+			<TextField
+				{form}
+				name="clientSecret"
+				type="password"
+				label={m.oidc_client_secret()}
+				bind:value={$data.clientSecret}
+				placeholder={hasSecret ? m.oidc_secret_kept() : ''}
+				autocomplete="off"
+			/>
 		</div>
 
 		<SwitchRow

@@ -5,10 +5,9 @@
 
 	import { resolve } from '$app/paths';
 
+	import TextField from '#lib/components/text-field.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Card from '#lib/components/ui/card/index.js';
-	import * as Form from '#lib/components/ui/form/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { loginSchema } from '#lib/schemas/auth.js';
 
@@ -23,6 +22,13 @@
 	});
 	const { form, enhance, delayed } = loginForm;
 
+	// Enter submits the form even when the browser would use it for something else
+	function submitOnEnter(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
+		if (event.key !== 'Enter') return;
+		event.preventDefault();
+		event.currentTarget.form?.requestSubmit();
+	}
+
 	const oidcErrors: Record<string, () => string> = {
 		'no-account': () => m.oidc_error_no_account(),
 		conflict: () => m.oidc_error_conflict(),
@@ -34,12 +40,6 @@
 	const oidcHref = $derived(
 		`${resolve('/auth/oidc/login')}?redirectTo=${encodeURIComponent(data.redirectTo)}`
 	);
-
-	function submitOnEnter(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
-		if (event.key !== 'Enter') return;
-		event.preventDefault();
-		event.currentTarget.form?.requestSubmit();
-	}
 </script>
 
 <svelte:head>
@@ -66,38 +66,25 @@
 			{/if}
 
 			<form method="POST" use:enhance novalidate class="flex flex-col gap-4">
-				<Form.Field form={loginForm} name="username">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.username()}</Form.Label>
-							<Input
-								{...props}
-								bind:value={$form.username}
-								autocomplete="username"
-								autocapitalize="none"
-								spellcheck="false"
-								onkeydown={submitOnEnter}
-							/>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
-
-				<Form.Field form={loginForm} name="password">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.password()}</Form.Label>
-							<Input
-								{...props}
-								type="password"
-								bind:value={$form.password}
-								autocomplete="current-password"
-								onkeydown={submitOnEnter}
-							/>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
+				<TextField
+					form={loginForm}
+					name="username"
+					label={m.username()}
+					bind:value={$form.username}
+					autocomplete="username"
+					autocapitalize="none"
+					spellcheck="false"
+					onkeydown={submitOnEnter}
+				/>
+				<TextField
+					form={loginForm}
+					name="password"
+					type="password"
+					label={m.password()}
+					bind:value={$form.password}
+					autocomplete="current-password"
+					onkeydown={submitOnEnter}
+				/>
 
 				<Button type="submit" disabled={$delayed}>{m.login_submit()}</Button>
 			</form>
