@@ -6,12 +6,12 @@
 	import AnimatedNumber from '#lib/components/animated-number.svelte';
 	import ColorPicker from '#lib/components/filaments/color-picker.svelte';
 	import NumberStepper from '#lib/components/number-stepper.svelte';
+	import SelectField from '#lib/components/select-field.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
-	import * as Select from '#lib/components/ui/select/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { MATERIALS, SLOT_CAPACITY } from '#lib/constants.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -173,29 +173,14 @@
 	{/if}
 
 	<div class="grid gap-4 sm:grid-cols-2">
-		<Form.Field {form} name="brand">
-			<Form.Control>
-				{#snippet children({ props })}
-					<Form.Label>{m.brand()}</Form.Label>
-					<Select.Root
-						type="single"
-						items={brandItems}
-						bind:value={$formData.brand}
-						name={props.name}
-					>
-						<Select.Trigger {...props} class="w-full">
-							<Select.Value placeholder={m.brand_select_placeholder()} />
-						</Select.Trigger>
-						<Select.Content>
-							{#each brandItems as item (item.value)}
-								<Select.Item value={item.value} label={item.label}>{item.label}</Select.Item>
-							{/each}
-						</Select.Content>
-					</Select.Root>
-				{/snippet}
-			</Form.Control>
-			<Form.FieldErrors />
-		</Form.Field>
+		<SelectField
+			{form}
+			name="brand"
+			label={m.brand()}
+			items={brandItems}
+			placeholder={m.brand_select_placeholder()}
+			bind:value={$formData.brand}
+		/>
 
 		{#if $formData.brand === 'custom'}
 			<Form.Field {form} name="customBrand">
@@ -209,29 +194,13 @@
 			</Form.Field>
 		{/if}
 
-		<Form.Field {form} name="material">
-			<Form.Control>
-				{#snippet children({ props })}
-					<Form.Label>{m.material()}</Form.Label>
-					<Select.Root
-						type="single"
-						items={materialItems}
-						bind:value={$formData.material}
-						name={props.name}
-					>
-						<Select.Trigger {...props} class="w-full">
-							<Select.Value />
-						</Select.Trigger>
-						<Select.Content>
-							{#each materialItems as item (item.value)}
-								<Select.Item value={item.value} label={item.label}>{item.label}</Select.Item>
-							{/each}
-						</Select.Content>
-					</Select.Root>
-				{/snippet}
-			</Form.Control>
-			<Form.FieldErrors />
-		</Form.Field>
+		<SelectField
+			{form}
+			name="material"
+			label={m.material()}
+			items={materialItems}
+			bind:value={$formData.material}
+		/>
 
 		<Form.Field {form} name="line">
 			<Form.Control>
@@ -277,31 +246,14 @@
 	</div>
 
 	<div class="grid gap-4 sm:grid-cols-2">
-		<Form.Field {form} name="supportId">
-			<Form.Control>
-				{#snippet children({ props })}
-					<Form.Label>{m.support()} {@render optionalTag()}</Form.Label>
-					<Select.Root
-						type="single"
-						items={supportItems}
-						bind:value={$formData.supportId}
-						name={props.name}
-					>
-						<Select.Trigger {...props} class="w-full">
-							<Select.Value />
-						</Select.Trigger>
-						<Select.Content>
-							{#each supportItems as item (item.value)}
-								<Select.Item value={item.value} label={item.label} disabled={item.disabled}>
-									{item.label}
-								</Select.Item>
-							{/each}
-						</Select.Content>
-					</Select.Root>
-				{/snippet}
-			</Form.Control>
-			<Form.FieldErrors />
-		</Form.Field>
+		<SelectField
+			{form}
+			name="supportId"
+			label={m.support()}
+			optional
+			items={supportItems}
+			bind:value={$formData.supportId}
+		/>
 
 		<Form.Field {form} name="addedOn">
 			<Form.Control>
@@ -340,58 +292,23 @@
 
 	{#if mode === 'create'}
 		<div class="grid gap-4 sm:grid-cols-2">
-			<Form.Field {form} name="location">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label>{m.location()} {@render optionalTag()}</Form.Label>
-						<Select.Root
-							type="single"
-							items={locationItems}
-							bind:value={$formData.location}
-							name={props.name}
-						>
-							<Select.Trigger {...props} class="w-full">
-								<Select.Value />
-							</Select.Trigger>
-							<Select.Content>
-								{#each locationItems as item (item.value)}
-									<Select.Item value={item.value} label={item.label} disabled={item.disabled}>
-										{item.label}
-									</Select.Item>
-								{/each}
-							</Select.Content>
-						</Select.Root>
-					{/snippet}
-				</Form.Control>
-				<Form.FieldErrors />
-			</Form.Field>
+			<SelectField
+				{form}
+				name="location"
+				label={m.location()}
+				optional
+				items={locationItems}
+				bind:value={$formData.location}
+			/>
 
 			{#if slotCapacity > 0}
-				<Form.Field {form} name="slot">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.slot()}</Form.Label>
-							<Select.Root
-								type="single"
-								items={slotItems}
-								bind:value={$formData.slot}
-								name={props.name}
-							>
-								<Select.Trigger {...props} class="w-full">
-									<Select.Value />
-								</Select.Trigger>
-								<Select.Content>
-									{#each slotItems as item (item.value)}
-										<Select.Item value={item.value} label={item.label} disabled={item.disabled}>
-											{item.label}
-										</Select.Item>
-									{/each}
-								</Select.Content>
-							</Select.Root>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
+				<SelectField
+					{form}
+					name="slot"
+					label={m.slot()}
+					items={slotItems}
+					bind:value={$formData.slot}
+				/>
 			{/if}
 		</div>
 	{/if}
