@@ -26,6 +26,8 @@ jobs:
 
       - name: Setup Blacksmith Builder
         uses: useblacksmith/setup-docker-builder@v2
+        with:
+          cache-key: zarox28-projects/spoolbox
 
       - name: Bump version and push tag
         id: tag_version
