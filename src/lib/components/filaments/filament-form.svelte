@@ -79,12 +79,27 @@
 
 	const coreFree = $derived(coreInventory.total - coreInventory.used);
 	const materialItems = MATERIALS.map((material) => ({ value: material, label: material }));
-	const locationItems = $derived([
-		{ value: 'buffer', label: m.loc_buffer() },
-		{ value: 'ams', label: m.zone_ams() },
-		{ value: 'sh01', label: m.zone_sh01() },
-		{ value: 'storage', label: m.zone_storage() }
-	]);
+	// A device with no free slot left cannot be chosen
+	const isFull = (location: keyof typeof SLOT_CAPACITY) =>
+		SLOT_CAPACITY[location] > 0 &&
+		occupiedSlots.filter((occupied) => occupied.location === location).length >=
+			SLOT_CAPACITY[location];
+
+	const locationItems = $derived(
+		[
+			{ value: 'buffer', label: m.loc_buffer() },
+			{ value: 'ams', label: m.zone_ams() },
+			{ value: 'storage', label: m.zone_storage() },
+			{ value: 'sh01', label: m.zone_sh01() }
+		].map((item) => {
+			const full = isFull(item.value as keyof typeof SLOT_CAPACITY);
+			return {
+				...item,
+				label: full ? m.loc_full({ name: item.label }) : item.label,
+				disabled: full
+			};
+		})
+	);
 
 	// Slots of the chosen device, with the occupied ones disabled
 	const slotCapacity = $derived(SLOT_CAPACITY[$formData.location]);
@@ -119,18 +134,28 @@
 	const supportWeight = $derived(
 		supports.find((support) => String(support.id) === $formData.supportId)?.weightG ?? 0
 	);
-	const remainingG = $derived(Math.max(0, (Number($formData.grossWeightG) || 0) - supportWeight));
+
+	// A spool cannot weigh more than its filament plus its support
+	const maxGross = $derived((Number($formData.initialWeightG) || 0) + supportWeight);
+
+	const remainingG = $derived(
+		Math.min(
+			Number($formData.initialWeightG) || 0,
+			Math.max(0, (Number($formData.grossWeightG) || 0) - supportWeight)
+		)
+	);
 	const remainingPct = $derived(
 		Number($formData.initialWeightG) > 0
 			? Math.min(100, (remainingG / Number($formData.initialWeightG)) * 100)
 			: 0
 	);
 
-	// A spool can weigh slightly more than its label says: 5 % of margin on the net weight
-	const WEIGHT_TOLERANCE = 1.05;
-	const maxGross = $derived(
-		Math.round((Number($formData.initialWeightG) || 0) * WEIGHT_TOLERANCE + supportWeight)
-	);
+	// Changing the support or the net weight can lower the maximum: the weighing follows
+	$effect(() => {
+		if (maxGross > 0 && Number($formData.grossWeightG) > maxGross) {
+			$formData.grossWeightG = maxGross;
+		}
+	});
 
 	// A spool core only makes sense on a support
 	$effect(() => {
@@ -330,7 +355,9 @@
 							</Select.Trigger>
 							<Select.Content>
 								{#each locationItems as item (item.value)}
-									<Select.Item value={item.value} label={item.label}>{item.label}</Select.Item>
+									<Select.Item value={item.value} label={item.label} disabled={item.disabled}>
+										{item.label}
+									</Select.Item>
 								{/each}
 							</Select.Content>
 						</Select.Root>
