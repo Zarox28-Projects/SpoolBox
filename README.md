@@ -3,6 +3,12 @@
     <img src="https://img.shields.io/badge/Svelte-%23f1413d.svg?logo=svelte&logoColor=white&style=for-the-badge"/>
     <img src="https://img.shields.io/badge/Bun-000000.svg?logo=bun&logoColor=white&style=for-the-badge"/>
     <img src="https://img.shields.io/badge/SQLite-003B57.svg?logo=sqlite&logoColor=white&style=for-the-badge"/>
+    <br/><br/>
+    <a href="https://github.com/user-attachments/assets/916bc1d7-662d-45d8-83d7-fb6f5f5bbe59">
+        <img src="https://github.com/user-attachments/assets/ad0eb3c1-73c7-42eb-8296-bf26a945e18a" width="720" alt="Spoolbox teaser"/>
+    </a>
+    <br/>
+    <sub>The teaser video, including its motion graphics, voice-over and music, was made with AI.</sub>
 </div>
 
 ---
@@ -10,6 +16,7 @@
 ## Table of Contents
 
 - [About](#about)
+- [Project Status](#project-status)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
 - [Getting Started](#getting-started)
@@ -17,12 +24,23 @@
 - [Authentication](#authentication)
 - [Deployment](#deployment)
 - [Data and Backups](#data-and-backups)
+- [License](#license)
 
 ## About
 
 Self-hosted inventory for 3D printer filament. Spoolbox shows what is loaded in the printer, what is drying, and what sits on the shelf, and tracks how much filament is left on every spool.
 
+The idea is to have one place that mirrors where every spool physically is, so you never have to guess which spool is in which slot, whether it has been dried, or whether there is enough left for the next print. You move a spool on the board when you move it in real life, and you weigh it to know what remains.
+
 It is built around a Bambu Lab X2D with its AMS 2 Pro, a Sovol SH01 filament dryer and a storage area, but the zones are easy to adapt.
+
+## Project Status
+
+Spoolbox is a tool made for my own use. It does exactly what I need for my setup, and I do not plan to adapt it to other setups or to add features for other people.
+
+It is also designed for a single user. There is one account, created on the first start, and no way to register more: everything in the app, including the filaments and the settings, is shared by whoever can log in, and nothing is separated per user.
+
+That said, you are welcome to use it as a base for your own project: fork it, change it, build something different from it. The only thing I ask is to be credited, see [License](#license).
 
 ## Features
 
@@ -186,6 +204,12 @@ Updating an existing deployment applies the new migrations and creates the initi
   This copy contains the accounts, the password hashes and the single sign-on client secret: keep it private.
 
 - **Migrations** live in `migrations/` and are applied in order, once each. After the first real deployment, never edit a migration that has already been applied: add a new one.
+
+## License
+
+Spoolbox is released under the [MIT License](LICENSE). You can reuse, modify and build on this code, including for your own projects, as long as you keep the copyright notice and the license text in your copies. That notice credits Zarox28, so please also mention Spoolbox as the origin of your project, for example in your README.
+
+The software is provided as is, without warranty of any kind.
 
 ---
 
