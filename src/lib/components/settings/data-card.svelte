@@ -4,9 +4,9 @@
 
 	import { invalidateAll } from '$app/navigation';
 
+	import SettingsCard from '#lib/components/settings/settings-card.svelte';
 	import * as AlertDialog from '#lib/components/ui/alert-dialog/index.js';
 	import { Button, buttonVariants } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { backupSchema, type Backup } from '#lib/schemas/backup.js';
@@ -69,32 +69,28 @@
 	}
 </script>
 
-<Card.Root>
-	<Card.Header>
-		<Card.Title class="flex items-center gap-2">
-			<Database class="size-4 text-primary" />
-			{m.data_title()}
-		</Card.Title>
-		<Card.Description>{m.data_description()}</Card.Description>
-	</Card.Header>
-	<Card.Content class="flex flex-wrap gap-2">
-		<a href="/api/export" download class={buttonVariants({ variant: 'outline' })}>
-			<Download />
-			{m.export_button()}
-		</a>
-		<Button variant="outline" onclick={() => fileInput?.click()} disabled={busy}>
-			<Upload />
-			{m.import_button()}
-		</Button>
-		<input
-			bind:this={fileInput}
-			type="file"
-			accept="application/json,.json"
-			class="hidden"
-			onchange={handleFile}
-		/>
-	</Card.Content>
-</Card.Root>
+<SettingsCard
+	icon={Database}
+	title={m.data_title()}
+	description={m.data_description()}
+	class="flex flex-wrap gap-2"
+>
+	<a href="/api/export" download class={buttonVariants({ variant: 'outline' })}>
+		<Download />
+		{m.export_button()}
+	</a>
+	<Button variant="outline" onclick={() => fileInput?.click()} disabled={busy}>
+		<Upload />
+		{m.import_button()}
+	</Button>
+	<input
+		bind:this={fileInput}
+		type="file"
+		accept="application/json,.json"
+		class="hidden"
+		onchange={handleFile}
+	/>
+</SettingsCard>
 
 <AlertDialog.Root
 	open={pending !== null}

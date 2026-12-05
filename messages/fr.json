@@ -221,5 +221,6 @@
 	"settings_section_sso": "SSO",
 	"settings_section_catalog": "Catalogue",
 	"settings_section_alerts": "Alertes",
-	"settings_section_data": "Données"
+	"settings_section_data": "Données",
+	"loc_full": "{name} (complet)"
 }
