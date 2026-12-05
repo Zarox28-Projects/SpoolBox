@@ -54,7 +54,12 @@
 			onfocus={(event) => event.currentTarget.select()}
 		/>
 		<Button type="button" variant="outline" size="icon" onclick={copy} aria-label={m.copy()}>
-			{#if copied}<Check class="size-4" />{:else}<Copy class="size-4" />{/if}
+			{#if copied}<Check
+					class="size-4 animate-in zoom-in-50 fade-in-0 duration-150 motion-reduce:animate-none"
+				/>
+			{:else}
+				<Copy class="size-4" />
+			{/if}
 		</Button>
 	</div>
 	{#if hint}

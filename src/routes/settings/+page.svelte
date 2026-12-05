@@ -14,8 +14,8 @@
 	import SettingsCard from '#lib/components/settings/settings-card.svelte';
 	import SettingsNav from '#lib/components/settings/settings-nav.svelte';
 	import SupportRow from '#lib/components/settings/support-row.svelte';
+	import SubmitButton from '#lib/components/submit-button.svelte';
 	import TextField from '#lib/components/text-field.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -47,7 +47,12 @@
 			if (form.valid) toast.success(m.brand_added());
 		}
 	});
-	const { form: brandData, enhance: brandEnhance } = brandForm;
+	const {
+		form: brandData,
+		enhance: brandEnhance,
+		delayed: brandDelayed,
+		submitting: brandSubmitting
+	} = brandForm;
 
 	// svelte-ignore state_referenced_locally
 	const supportForm = superForm(data.supportForm, {
@@ -56,7 +61,12 @@
 			if (form.valid) toast.success(m.support_added());
 		}
 	});
-	const { form: supportData, enhance: supportEnhance } = supportForm;
+	const {
+		form: supportData,
+		enhance: supportEnhance,
+		delayed: supportDelayed,
+		submitting: supportSubmitting
+	} = supportForm;
 
 	// svelte-ignore state_referenced_locally
 	const lowStockForm = superForm(data.lowStockForm, {
@@ -66,7 +76,12 @@
 			if (form.valid) toast.success(m.saved());
 		}
 	});
-	const { form: lowStockData, enhance: lowStockEnhance } = lowStockForm;
+	const {
+		form: lowStockData,
+		enhance: lowStockEnhance,
+		delayed: lowStockDelayed,
+		submitting: lowStockSubmitting
+	} = lowStockForm;
 </script>
 
 <svelte:head>
@@ -108,7 +123,9 @@
 							autocomplete="off"
 						>
 							{#snippet after()}
-								<Button type="submit">{m.add()}</Button>
+								<SubmitButton loading={$brandDelayed} disabled={$brandSubmitting}>
+									{m.add()}
+								</SubmitButton>
 							{/snippet}
 						</TextField>
 					</form>
@@ -181,7 +198,9 @@
 								<Form.FieldErrors />
 							</Form.Field>
 						</div>
-						<Button type="submit" class="self-end">{m.add()}</Button>
+						<SubmitButton class="self-end" loading={$supportDelayed} disabled={$supportSubmitting}>
+							{m.add()}
+						</SubmitButton>
 					</form>
 
 					<ItemList items={data.supports} key={(support) => support.id}>
@@ -228,7 +247,9 @@
 											class="w-32"
 											bind:value={$lowStockData.percent}
 										/>
-										<Button type="submit">{m.save()}</Button>
+										<SubmitButton loading={$lowStockDelayed} disabled={$lowStockSubmitting}>
+											{m.save()}
+										</SubmitButton>
 									</div>
 								{/snippet}
 							</Form.Control>

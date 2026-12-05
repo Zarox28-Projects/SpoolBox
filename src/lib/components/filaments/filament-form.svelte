@@ -7,8 +7,8 @@
 	import ColorPicker from '#lib/components/filaments/color-picker.svelte';
 	import NumberStepper from '#lib/components/number-stepper.svelte';
 	import SelectField from '#lib/components/select-field.svelte';
+	import SubmitButton from '#lib/components/submit-button.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import * as Form from '#lib/components/ui/form/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
@@ -58,7 +58,7 @@
 			onSuccess?.();
 		}
 	});
-	const { form: formData, enhance } = form;
+	const { form: formData, enhance, delayed, submitting } = form;
 
 	const brandItems = $derived([
 		...brands.map((brand) => ({ value: String(brand.id), label: brand.name })),
@@ -366,7 +366,13 @@
 
 	{#if showSubmit}
 		<div class="flex justify-end">
-			<Button type="submit">{mode === 'create' ? m.add() : m.save()}</Button>
+			{#if showSubmit}
+				<div class="flex justify-end">
+					<SubmitButton loading={$delayed} disabled={$submitting}>
+						{mode === 'create' ? m.add() : m.save()}
+					</SubmitButton>
+				</div>
+			{/if}
 		</div>
 	{/if}
 </form>
