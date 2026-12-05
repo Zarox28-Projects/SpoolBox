@@ -6,10 +6,9 @@
 
 	import { resolve } from '$app/paths';
 
+	import SettingsCard from '#lib/components/settings/settings-card.svelte';
+	import TextField from '#lib/components/text-field.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
-	import * as Card from '#lib/components/ui/card/index.js';
-	import * as Form from '#lib/components/ui/form/index.js';
-	import { Input } from '#lib/components/ui/input/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { passwordSchema, usernameSchema } from '#lib/schemas/auth.js';
 
@@ -41,97 +40,69 @@
 	const { form: pwdData, enhance: pwdEnhance } = pwdForm;
 </script>
 
-<Card.Root>
-	<Card.Header>
-		<Card.Title class="flex items-center gap-2">
-			<UserRound class="size-4 text-primary" />
-			{m.account_title()}
-		</Card.Title>
-		<Card.Description>{m.account_description()}</Card.Description>
-	</Card.Header>
-	<Card.Content class="flex flex-col gap-6">
-		<form method="POST" action="?/username" use:nameEnhance novalidate>
-			<Form.Field form={nameForm} name="username">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label>{m.username()}</Form.Label>
-						<div class="flex gap-2">
-							<Input
-								{...props}
-								class="flex-1"
-								bind:value={$nameData.username}
-								autocomplete="username"
-								autocapitalize="none"
-								spellcheck="false"
-							/>
-							<Button type="submit">{m.save()}</Button>
-						</div>
-					{/snippet}
-				</Form.Control>
-				<Form.FieldErrors />
-			</Form.Field>
-		</form>
+<SettingsCard
+	icon={UserRound}
+	title={m.account_title()}
+	description={m.account_description()}
+	class="flex flex-col gap-6"
+>
+	<form method="POST" action="?/username" use:nameEnhance novalidate>
+		<TextField
+			form={nameForm}
+			name="username"
+			label={m.username()}
+			bind:value={$nameData.username}
+			autocomplete="username"
+			autocapitalize="none"
+			spellcheck="false"
+		>
+			{#snippet after()}
+				<Button type="submit">{m.save()}</Button>
+			{/snippet}
+		</TextField>
+	</form>
 
-		<form method="POST" action="?/password" use:pwdEnhance novalidate class="flex flex-col gap-4">
-			<h3 class="flex items-center gap-2 text-sm font-medium">
-				<KeyRound class="size-4 text-muted-foreground" />
-				{m.password_change()}
-			</h3>
+	<form method="POST" action="?/password" use:pwdEnhance novalidate class="flex flex-col gap-4">
+		<h3 class="flex items-center gap-2 text-sm font-medium">
+			<KeyRound class="size-4 text-muted-foreground" />
+			{m.password_change()}
+		</h3>
 
-			<Form.Field form={pwdForm} name="current">
-				<Form.Control>
-					{#snippet children({ props })}
-						<Form.Label>{m.password_current()}</Form.Label>
-						<Input
-							{...props}
-							type="password"
-							bind:value={$pwdData.current}
-							autocomplete="current-password"
-						/>
-					{/snippet}
-				</Form.Control>
-				<Form.FieldErrors />
-			</Form.Field>
+		<TextField
+			form={pwdForm}
+			name="current"
+			type="password"
+			label={m.password_current()}
+			bind:value={$pwdData.current}
+			autocomplete="current-password"
+		/>
 
-			<div class="grid gap-4 sm:grid-cols-2">
-				<Form.Field form={pwdForm} name="next">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.password_new()}</Form.Label>
-							<Input
-								{...props}
-								type="password"
-								bind:value={$pwdData.next}
-								autocomplete="new-password"
-							/>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
-				<Form.Field form={pwdForm} name="confirm">
-					<Form.Control>
-						{#snippet children({ props })}
-							<Form.Label>{m.password_confirm()}</Form.Label>
-							<Input
-								{...props}
-								type="password"
-								bind:value={$pwdData.confirm}
-								autocomplete="new-password"
-							/>
-						{/snippet}
-					</Form.Control>
-					<Form.FieldErrors />
-				</Form.Field>
-			</div>
+		<div class="grid gap-4 sm:grid-cols-2">
+			<TextField
+				form={pwdForm}
+				name="next"
+				type="password"
+				label={m.password_new()}
+				bind:value={$pwdData.next}
+				autocomplete="new-password"
+			/>
+			<TextField
+				form={pwdForm}
+				name="confirm"
+				type="password"
+				label={m.password_confirm()}
+				bind:value={$pwdData.confirm}
+				autocomplete="new-password"
+			/>
+		</div>
 
-			<Button type="submit" class="self-end">{m.password_change()}</Button>
-		</form>
+		<Button type="submit" class="self-end">{m.password_change()}</Button>
+	</form>
 
-		<form method="POST" action={resolve('/logout')} class="border-t pt-4">
-			<Button type="submit" variant="outline" class="w-full sm:w-auto">
-				<LogOut class="size-4" />
-				{m.logout()}
-			</Button>
-		</form>
-	</Card.Content>
-</Card.Root>
+	<form method="POST" action={resolve('/logout')} class="border-t pt-4">
+		<Button type="submit" variant="outline" class="w-full sm:w-auto">
+			<LogOut class="size-4" />
+			{m.logout()}
+		</Button>
+	</form>
+</SettingsCard>
