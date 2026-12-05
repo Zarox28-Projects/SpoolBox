@@ -7,8 +7,8 @@
 	import CopyField from '#lib/components/settings/copy-field.svelte';
 	import SettingsCard from '#lib/components/settings/settings-card.svelte';
 	import SwitchRow from '#lib/components/settings/switch-row.svelte';
+	import SubmitButton from '#lib/components/submit-button.svelte';
 	import TextField from '#lib/components/text-field.svelte';
-	import { Button } from '#lib/components/ui/button/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { oidcSchema } from '#lib/schemas/auth.js';
 
@@ -32,7 +32,7 @@
 			if (form.valid) toast.success(m.saved());
 		}
 	});
-	const { form: data, enhance } = form;
+	const { form: data, enhance, delayed, submitting } = form;
 </script>
 
 <SettingsCard icon={ShieldCheck} title={m.oidc_title()} description={m.oidc_description()}>
@@ -77,6 +77,8 @@
 			description={linked ? m.oidc_account_linked() : m.oidc_account_not_linked()}
 		/>
 
-		<Button type="submit" class="self-end">{m.save()}</Button>
+		<SubmitButton class="self-end" loading={$delayed} disabled={$submitting}>
+			{m.save()}
+		</SubmitButton>
 	</form>
 </SettingsCard>

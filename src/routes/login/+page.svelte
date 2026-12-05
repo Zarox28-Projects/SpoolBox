@@ -8,6 +8,7 @@
 	import AppLogo from '#lib/components/app-logo.svelte';
 	import LanguageSwitcher from '#lib/components/language-switcher.svelte';
 	import SpoolPattern from '#lib/components/spool-pattern.svelte';
+	import SubmitButton from '#lib/components/submit-button.svelte';
 	import TextField from '#lib/components/text-field.svelte';
 	import ThemeSwitcher from '#lib/components/theme-switcher.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
@@ -23,7 +24,7 @@
 		validators: zod4Client(loginSchema),
 		resetForm: false
 	});
-	const { form, enhance, delayed } = loginForm;
+	const { form, enhance, delayed, submitting } = loginForm;
 
 	// Enter submits the form even when the browser would use it for something else
 	function submitOnEnter(event: KeyboardEvent & { currentTarget: HTMLInputElement }) {
@@ -109,7 +110,9 @@
 				/>
 
 				<div class="flex flex-wrap gap-3 pt-2">
-					<Button type="submit" class="flex-1" disabled={$delayed}>{m.login_submit()}</Button>
+					<SubmitButton class="flex-1" loading={$delayed} disabled={$submitting}>
+						{m.login_submit()}
+					</SubmitButton>
 
 					{#if data.oidcEnabled}
 						<!-- A plain link: the browser leaves for the provider, no JavaScript involved -->

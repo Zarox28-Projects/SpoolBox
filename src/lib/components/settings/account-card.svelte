@@ -7,6 +7,7 @@
 	import { resolve } from '$app/paths';
 
 	import SettingsCard from '#lib/components/settings/settings-card.svelte';
+	import SubmitButton from '#lib/components/submit-button.svelte';
 	import TextField from '#lib/components/text-field.svelte';
 	import { Button } from '#lib/components/ui/button/index.js';
 	import { m } from '#lib/paraglide/messages.js';
@@ -28,7 +29,12 @@
 			if (form.valid) toast.success(m.saved());
 		}
 	});
-	const { form: nameData, enhance: nameEnhance } = nameForm;
+	const {
+		form: nameData,
+		enhance: nameEnhance,
+		delayed: nameDelayed,
+		submitting: nameSubmitting
+	} = nameForm;
 
 	// svelte-ignore state_referenced_locally
 	const pwdForm = superForm(passwordForm, {
@@ -37,7 +43,12 @@
 			if (form.valid) toast.success(m.password_changed());
 		}
 	});
-	const { form: pwdData, enhance: pwdEnhance } = pwdForm;
+	const {
+		form: pwdData,
+		enhance: pwdEnhance,
+		delayed: pwdDelayed,
+		submitting: pwdSubmitting
+	} = pwdForm;
 </script>
 
 <SettingsCard
@@ -57,7 +68,7 @@
 			spellcheck="false"
 		>
 			{#snippet after()}
-				<Button type="submit">{m.save()}</Button>
+				<SubmitButton loading={$nameDelayed} disabled={$nameSubmitting}>{m.save()}</SubmitButton>
 			{/snippet}
 		</TextField>
 	</form>
@@ -96,7 +107,9 @@
 			/>
 		</div>
 
-		<Button type="submit" class="self-end">{m.password_change()}</Button>
+		<SubmitButton class="self-end" loading={$pwdDelayed} disabled={$pwdSubmitting}>
+			{m.password_change()}
+		</SubmitButton>
 	</form>
 
 	<form method="POST" action={resolve('/logout')} class="border-t pt-4">
