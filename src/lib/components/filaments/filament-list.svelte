@@ -1,5 +1,7 @@
 <script lang="ts">
 	import { Check, Pencil, Search, X } from '@lucide/svelte';
+	import { flip } from 'svelte/animate';
+	import { fade } from 'svelte/transition';
 
 	import { colorLabel } from '#lib/color-names.js';
 	import AnimatedNumber from '#lib/components/animated-number.svelte';
@@ -223,7 +225,11 @@
 					{#each filtered as filament (filament.id)}
 						{@const isLow = filament.remainingPct < lowStockPercent}
 						{@const support = supportName(filament)}
-						<tr class="hover:bg-muted/40">
+						<tr
+							class="hover:bg-muted/40"
+							animate:flip={{ duration: 250 }}
+							in:fade={{ duration: 200 }}
+						>
 							<td class="px-3 py-2">
 								<div class="flex w-full items-center gap-3">
 									<SpoolIcon
