@@ -222,5 +222,6 @@
 	"settings_section_catalog": "Catalog",
 	"settings_section_alerts": "Alerts",
 	"settings_section_data": "Data",
-	"loc_full": "{name} (full)"
+	"loc_full": "{name} (full)",
+	"login_welcome": "Welcome back"
 }

@@ -1,8 +1,9 @@
 <script lang="ts">
-	import { Disc3, LayoutGrid, List, Plus, Settings } from '@lucide/svelte';
+	import { LayoutGrid, List, Plus, Settings } from '@lucide/svelte';
 
 	import { page } from '$app/state';
 
+	import AppLogo from '#lib/components/app-logo.svelte';
 	import LanguageSwitcher from '#lib/components/language-switcher.svelte';
 	import ThemeSwitcher from '#lib/components/theme-switcher.svelte';
 	import { m } from '#lib/paraglide/messages.js';
@@ -28,13 +29,8 @@
 	class="sticky top-0 z-40 border-b bg-background/80 backdrop-blur supports-backdrop-filter:bg-background/60"
 >
 	<div class="mx-auto flex h-14 max-w-5xl items-center gap-4 px-4">
-		<a href="/" class="flex items-center gap-2 font-semibold" aria-label="Spoolbox">
-			<span
-				class="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
-			>
-				<Disc3 class="size-4" />
-			</span>
-			<span class="hidden sm:inline">Spoolbox</span>
+		<a href="/" aria-label="Spoolbox">
+			<AppLogo nameClass="hidden sm:inline" />
 		</a>
 
 		<!-- Desktop navigation: inline in the header -->
