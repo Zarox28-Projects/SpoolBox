@@ -20,4 +20,7 @@
 
 <AppHeader />
 
-{@render children()}
+<!-- Room for the fixed bottom navigation on mobile -->
+<div class="pb-[calc(4.5rem+env(safe-area-inset-bottom))] sm:pb-0">
+	{@render children()}
+</div>

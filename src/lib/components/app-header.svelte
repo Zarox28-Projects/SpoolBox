@@ -37,7 +37,8 @@
 			<span class="hidden sm:inline">Spoolbox</span>
 		</a>
 
-		<nav class="flex flex-1 items-center gap-1">
+		<!-- Desktop navigation: inline in the header -->
+		<nav class="hidden flex-1 items-center gap-1 sm:flex">
 			{#each links as link (link.href)}
 				{@const active = isActive(link.href)}
 				<a
@@ -51,14 +52,39 @@
 					)}
 				>
 					<link.icon class={cn('size-4', active && 'text-primary')} />
-					<span class="hidden sm:inline">{link.label()}</span>
+					<span>{link.label()}</span>
 				</a>
 			{/each}
 		</nav>
 
-		<div class="flex items-center gap-2">
+		<div class="ml-auto flex items-center gap-2 sm:ml-0">
 			<LanguageSwitcher />
 			<ThemeSwitcher />
 		</div>
 	</div>
 </header>
+
+<!-- Mobile navigation: fixed at the bottom of the screen -->
+<nav
+	aria-label="Main"
+	class="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-backdrop-filter:bg-background/80 sm:hidden"
+>
+	<ul class="grid grid-cols-4">
+		{#each links as link (link.href)}
+			{@const active = isActive(link.href)}
+			<li>
+				<a
+					href={link.href}
+					aria-current={active ? 'page' : undefined}
+					class={cn(
+						'flex flex-col items-center gap-1 px-1 py-2 text-[11px] font-medium text-muted-foreground transition-colors',
+						active && 'text-primary'
+					)}
+				>
+					<link.icon class="size-5" />
+					<span class="max-w-full truncate">{link.label()}</span>
+				</a>
+			</li>
+		{/each}
+	</ul>
+</nav>
