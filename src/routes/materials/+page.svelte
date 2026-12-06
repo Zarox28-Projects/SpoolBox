@@ -41,14 +41,24 @@
 			.replace(/\p{Diacritic}/gu, '')
 			.toLowerCase();
 
-	const searchable = (material: (typeof MATERIALS)[number]) => {
+	// Whole words, and the parts of hyphenated ones: "PLA-CF" gives "pla-cf", "pla" and "cf"
+	const words = (text: string) =>
+		normalize(text)
+			.split(/[^a-z0-9-]+/)
+			.flatMap((word) => (word.includes('-') ? [word, ...word.split('-')] : [word]))
+			.filter(Boolean);
+
+	// A term matches the start of a word, so "pla" finds PLA but not "plain"
+	const hasTerm = (list: string[], term: string) => list.some((word) => word.startsWith(term));
+
+	// The name of the material, what it is and what it asks for count more than the long text
+	const mainWords = (material: (typeof MATERIALS)[number]) => {
 		const info = MATERIAL_INFO[material];
-		return normalize(
+		return words(
 			[
 				material,
 				info.name(),
 				info.use(),
-				info.about(),
 				DIFFICULTY_LABEL[info.difficulty](),
 				...info.traits.map((trait) => TRAIT_LABEL[trait]())
 			].join(' ')
@@ -79,7 +89,7 @@
 
 	const filtered = $derived.by(() => {
 		const terms = normalize(query).split(/\s+/).filter(Boolean);
-		return [...MATERIALS]
+		const candidates = [...MATERIALS]
 			.filter(
 				(material) => difficulty === 'all' || MATERIAL_INFO[material].difficulty === difficulty
 			)
@@ -87,12 +97,34 @@
 				(material) =>
 					requirement === 'all' || MATERIAL_INFO[material].traits.includes(requirement as Trait)
 			)
-			.filter((material) => !inStock || owned(material) > 0)
-			.filter((material) => {
-				const haystack = searchable(material);
-				return terms.every((term) => haystack.includes(term));
-			})
-			.sort(bySort[sort] ?? bySort.default);
+			.filter((material) => !inStock || owned(material) > 0);
+
+		let found = candidates;
+		if (terms.length > 0) {
+			const aboutWords = (material: (typeof MATERIALS)[number]) =>
+				words(MATERIAL_INFO[material].about());
+			// A term that is exactly the name of a material ("pa", "pet") settles the search
+			const exact = candidates.filter((material) => {
+				const list = words(material);
+				return terms.every((term) => list.includes(term));
+			});
+			const strong = candidates.filter((material) => {
+				const list = mainWords(material);
+				return terms.every((term) => hasTerm(list, term));
+			});
+			// The long text only answers when nothing matches on the name, the use or the needs:
+			// "pla" must not list every material that is compared with PLA
+			found =
+				exact.length > 0
+					? exact
+					: strong.length > 0
+						? strong
+						: candidates.filter((material) => {
+								const list = [...mainWords(material), ...aboutWords(material)];
+								return terms.every((term) => hasTerm(list, term));
+							});
+		}
+		return found.sort(bySort[sort] ?? bySort.default);
 	});
 
 	const isFiltered = $derived(
@@ -140,7 +172,7 @@
 <main class="mx-auto flex max-w-5xl flex-col gap-6 p-4 md:p-8">
 	<header class="flex flex-col gap-2">
 		<h1 class="text-2xl font-semibold">{m.materials_title()}</h1>
-		<p class="max-w-3xl text-sm leading-relaxed text-muted-foreground">{m.materials_intro()}</p>
+		<p class="text-sm leading-relaxed text-muted-foreground">{m.materials_intro()}</p>
 	</header>
 
 	<div class="flex flex-col gap-4">
