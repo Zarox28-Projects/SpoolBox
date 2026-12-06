@@ -5,6 +5,8 @@ on:
     secrets:
       API_TOKEN:
         required: true
+      UPDATE_API_URL:
+        required: true
   workflow_dispatch:
 
 jobs:
@@ -16,7 +18,7 @@ jobs:
       - name: Notify update API
         env:
           TOKEN: ${{ secrets.API_TOKEN }}
-          UPDATE_URL: ${{ vars.UPDATE_API_URL }}
+          UPDATE_URL: ${{ secrets.UPDATE_API_URL }}
           CONTAINER_ID: ${{ vars.UPDATE_CONTAINER_ID }}
         run: |
           curl --fail --silent --show-error -X POST "$UPDATE_URL" \
