@@ -58,7 +58,9 @@
 	const PC_FACETS = rays(8, 19.5, 8, 22.5);
 	const PA_BRAID = [wavy(14.5, 2.8, 12, 0), wavy(14.5, 2.8, 12, 180)];
 	const PVA_DROPS = [-90, 30, 150].map((degrees) => polar(13, degrees));
-	const HIPS_SEGMENTS = rays(8.5, 19, 8);
+	const PPS_HEX = [polygon(19.5, 6), polygon(14, 6, 30)];
+	// Carbon or glass fiber: stitched outer edge
+	const FIBER_STITCH = 'M24 2.2A21.8 21.8 0 1 1 23.99 2.2';
 </script>
 
 <script lang="ts">
@@ -74,6 +76,9 @@
 	// Drawing ink that stays readable on any spool color
 	const ink = $derived(isLight(color) ? '#000000' : '#ffffff');
 	const alpha = $derived(isLight(color) ? 0.3 : 0.5);
+
+	// "PLA-CF" is drawn as a PLA spool with a fiber stitch: the family is the part before the dash
+	const [family, fiber] = $derived(material.split('-'));
 </script>
 
 <svg viewBox="0 0 48 48" class={cn('shrink-0', className)} aria-hidden="true">
@@ -87,7 +92,7 @@
 		stroke-linecap="round"
 		stroke-linejoin="round"
 	>
-		{#if material === 'PLA'}
+		{#if family === 'PLA'}
 			<!-- Plant-based: a young sprout -->
 			<circle cx="24" cy="24" r="19.5" />
 			<path
@@ -104,19 +109,19 @@
 				fill-opacity={alpha}
 				stroke="none"
 			/>
-		{:else if material === 'PETG'}
+		{:else if family === 'PETG' || family === 'PET'}
 			<!-- Glossy and moisture resistant: a shine with a sparkle -->
 			<circle cx="24" cy="24" r="19.5" stroke-opacity={alpha * 0.5} />
 			{#each PETG_GLOSS as gloss (gloss)}
 				<path d={gloss} stroke-width="3" />
 			{/each}
 			<path d={PETG_SPARKLE} fill={ink} fill-opacity={alpha + 0.15} stroke="none" />
-		{:else if material === 'TPU'}
+		{:else if family === 'TPU'}
 			<!-- Flexible: wavy windings -->
 			{#each TPU_RINGS as ring (ring)}
 				<path d={ring} />
 			{/each}
-		{:else if material === 'ABS'}
+		{:else if family === 'ABS'}
 			<!-- Tough and heat resistant: a flame -->
 			<circle cx="24" cy="24" r="19.5" />
 			<path
@@ -126,21 +131,21 @@
 				fill-opacity={alpha + 0.1}
 				stroke="none"
 			/>
-		{:else if material === 'ASA'}
+		{:else if family === 'ASA'}
 			<!-- UV and weather resistant: a sunburst rim -->
 			<circle cx="24" cy="24" r="17" />
 			<path d={ASA_RAYS} stroke-width="1.2" />
-		{:else if material === 'PC'}
+		{:else if family === 'PC'}
 			<!-- Very strong: a faceted gem -->
 			<path d={PC_OCTAGON} />
 			<path d={PC_FACETS} />
-		{:else if material === 'PA'}
+		{:else if family === 'PA'}
 			<!-- Tough and wear resistant: braided fibers -->
 			<circle cx="24" cy="24" r="20" />
 			{#each PA_BRAID as strand (strand)}
 				<path d={strand} stroke-width="2" />
 			{/each}
-		{:else if material === 'PVA'}
+		{:else if family === 'PVA'}
 			<!-- Water soluble: a dissolving ring and droplets -->
 			<circle cx="24" cy="24" r="17" stroke-dasharray="2 3" />
 			{#each PVA_DROPS as [x, y] (x)}
@@ -152,12 +157,17 @@
 					stroke="none"
 				/>
 			{/each}
-		{:else if material === 'HIPS'}
-			<!-- Dissolves in limonene: a citrus slice -->
-			<circle cx="24" cy="24" r="19" stroke-width="2" />
-			<path d={HIPS_SEGMENTS} />
+		{:else if family === 'PPS'}
+			<!-- Industrial grade: a hex nut -->
+			{#each PPS_HEX as hex (hex)}
+				<path d={hex} />
+			{/each}
 		{:else}
 			<circle cx="24" cy="24" r="16" stroke-opacity={alpha * 0.6} />
+		{/if}
+
+		{#if fiber}
+			<path d={FIBER_STITCH} stroke-width="1.8" stroke-dasharray="1.6 2" stroke-opacity={alpha} />
 		{/if}
 	</g>
 

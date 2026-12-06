@@ -10,5 +10,20 @@ export const SLOT_CAPACITY: Record<Location, number> = {
 };
 
 // Editable list: add the materials you actually use
-export const MATERIALS = ['PLA', 'PETG', 'TPU', 'ABS', 'ASA', 'PC', 'PA', 'PVA', 'HIPS'] as const;
+export const MATERIALS = [
+	'PLA',
+	'PLA-CF',
+	'PETG',
+	'PETG-CF',
+	'ABS',
+	'ABS-GF',
+	'ASA',
+	'PC',
+	'TPU',
+	'PA',
+	'PA-CF',
+	'PET-CF',
+	'PPS-CF',
+	'PVA'
+] as const;
 export type Material = (typeof MATERIALS)[number];

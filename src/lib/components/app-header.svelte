@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { LayoutGrid, List, Plus, Settings } from '@lucide/svelte';
+	import { BookOpen, LayoutGrid, List, Plus, Settings } from '@lucide/svelte';
 
 	import { page } from '$app/state';
 
@@ -13,6 +13,7 @@
 		{ href: '/', label: () => m.nav_board(), icon: LayoutGrid },
 		{ href: '/filaments', label: () => m.nav_filaments(), icon: List },
 		{ href: '/filaments/new', label: () => m.nav_add(), icon: Plus },
+		{ href: '/materials', label: () => m.nav_materials(), icon: BookOpen },
 		{ href: '/settings', label: () => m.nav_settings(), icon: Settings }
 	];
 
@@ -65,7 +66,7 @@
 	aria-label="Main"
 	class="fixed inset-x-0 bottom-0 z-40 border-t bg-background/90 pb-[env(safe-area-inset-bottom)] backdrop-blur supports-backdrop-filter:bg-background/80 sm:hidden"
 >
-	<ul class="grid grid-cols-4">
+	<ul class="grid grid-cols-5">
 		{#each links as link (link.href)}
 			{@const active = isActive(link.href)}
 			<li>
