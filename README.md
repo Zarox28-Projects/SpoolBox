@@ -57,7 +57,6 @@ That said, you are welcome to use it as a base for your own project: fork it, ch
 - Export and import of all data as a versioned JSON file
 - English and French interface, light, dark and system themes, responsive layout<img width="1280" height="720" alt="Spoolbox preview" src="https://github.com/user-attachments/assets/2814e841-66ec-4f7c-8c03-931b9cfa682b" />
 
-
 ## Tech Stack
 
 - **Runtime**: [Bun](https://bun.com)
