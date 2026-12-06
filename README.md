@@ -4,8 +4,8 @@
     <img src="https://img.shields.io/badge/Bun-000000.svg?logo=bun&logoColor=white&style=for-the-badge"/>
     <img src="https://img.shields.io/badge/SQLite-003B57.svg?logo=sqlite&logoColor=white&style=for-the-badge"/>
     <br/><br/>
-    <a href="https://github.com/user-attachments/assets/916bc1d7-662d-45d8-83d7-fb6f5f5bbe59">
-        <img src="https://github.com/user-attachments/assets/ad0eb3c1-73c7-42eb-8296-bf26a945e18a" width="720" alt="Spoolbox teaser"/>
+    <a href="https://github.com/user-attachments/assets/8c1a2926-f48a-4918-8263-a04f4a6adaef">
+        <img src="https://github.com/user-attachments/assets/711f4265-4fe2-41bc-8f65-5cf33a8577b1" width="720" alt="Spoolbox teaser"/>
     </a>
     <br/>
     <sub>The teaser video, including its motion graphics, voice-over and music, was made with AI.</sub>
@@ -47,14 +47,16 @@ That said, you are welcome to use it as a base for your own project: fork it, ch
 - Board with drag and drop between the AMS (4 slots), the dryer (2 slots), storage and a buffer for new spools
 - Confirmation before swapping two spools, and an undo button after every move
 - Remaining filament computed from the weight on the scale minus the weight of the spool support
-- Spool icons that reflect each material (PLA, PETG, ABS, ASA, PC, TPU, PA, PET-CF, PPS-CF, PVA), including carbon and glass fiber variants such as PLA-CF
+- 14 materials, including the carbon and glass fiber variants (PLA-CF, PETG-CF, ABS-GF, PA-CF, PET-CF, PPS-CF), each with its own spool icon
+- Materials guide with the use, difficulty, requirements and heat, UV, impact and stiffness ratings of every material, with search, filters and sorting, and the number of spools you own for each
 - Color palette with a custom color picker
 - Inventory of spool supports and printed spool cores, with live availability in the form
 - Filament list with accent-insensitive search, filters and sorting
 - Low stock alert with a configurable threshold
 - Password login, with optional single sign-on through any OpenID Connect provider such as Authentik
 - Export and import of all data as a versioned JSON file
-- English and French interface, light, dark and system themes, responsive layout
+- English and French interface, light, dark and system themes, responsive layout<img width="1280" height="720" alt="Spoolbox preview" src="https://github.com/user-attachments/assets/2814e841-66ec-4f7c-8c03-931b9cfa682b" />
+
 
 ## Tech Stack
 
