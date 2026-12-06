@@ -239,6 +239,61 @@ const FILAMENTS: SeedFilament[] = [
 	// Buffer
 	{
 		brand: 'Bambu Lab',
+		material: 'PETG-CF',
+		line: '',
+		color: 'Black',
+		hex: '#2B2B2B',
+		support: 'Bambu spool',
+		remainingG: 640,
+		addedOn: '2026-10-14',
+		location: 'storage'
+	},
+	{
+		brand: 'Bambu Lab',
+		material: 'ABS-GF',
+		line: '',
+		color: 'Yellow',
+		hex: '#F4C20D',
+		support: 'Bambu spool',
+		remainingG: 900,
+		addedOn: '2026-11-03',
+		location: 'storage'
+	},
+	{
+		brand: 'Bambu Lab',
+		material: 'PA-CF',
+		line: 'PAHT-CF',
+		color: 'Black',
+		hex: '#2B2B2B',
+		support: 'Bambu spool',
+		remainingG: 480,
+		addedOn: '2026-09-18',
+		location: 'storage'
+	},
+	{
+		brand: 'Bambu Lab',
+		material: 'PET-CF',
+		line: '',
+		color: 'Brown',
+		hex: '#7A5230',
+		support: 'Bambu spool',
+		remainingG: 1000,
+		addedOn: '2026-11-28',
+		location: 'storage'
+	},
+	{
+		brand: 'Bambu Lab',
+		material: 'PPS-CF',
+		line: '',
+		color: 'Black',
+		hex: '#2B2B2B',
+		support: 'Bambu spool',
+		remainingG: 1000,
+		addedOn: '2026-12-02',
+		location: 'storage'
+	},
+	{
+		brand: 'Bambu Lab',
 		material: 'PLA',
 		line: 'Basic',
 		color: 'Magenta',
