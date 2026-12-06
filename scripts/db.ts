@@ -227,10 +227,10 @@ const FILAMENTS: SeedFilament[] = [
 	},
 	{
 		brand: 'Sunlu',
-		material: 'HIPS',
+		material: 'PLA-CF',
 		line: '',
-		color: 'White',
-		hex: '#FFFFFF',
+		color: 'Black',
+		hex: '#2B2B2B',
 		support: null,
 		remainingG: 60,
 		addedOn: '2026-05-03',

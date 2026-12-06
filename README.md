@@ -47,7 +47,7 @@ That said, you are welcome to use it as a base for your own project: fork it, ch
 - Board with drag and drop between the AMS (4 slots), the dryer (2 slots), storage and a buffer for new spools
 - Confirmation before swapping two spools, and an undo button after every move
 - Remaining filament computed from the weight on the scale minus the weight of the spool support
-- Spool icons that reflect each material (PLA, PETG, TPU, ABS, ASA, PC, PA, PVA, HIPS)
+- Spool icons that reflect each material (PLA, PETG, ABS, ASA, PC, TPU, PA, PET-CF, PPS-CF, PVA), including carbon and glass fiber variants such as PLA-CF
 - Color palette with a custom color picker
 - Inventory of spool supports and printed spool cores, with live availability in the form
 - Filament list with accent-insensitive search, filters and sorting
