@@ -91,7 +91,7 @@ beforeAll(() => {
 
 afterAll(() => server.stop(true));
 
-const REDIRECT_URI = 'http://192.168.1.34:8084/auth/oidc/callback';
+const REDIRECT_URI = 'http://localhost:3000/auth/oidc/callback';
 
 beforeEach(() => {
 	db.run('DELETE FROM sessions');
@@ -164,21 +164,21 @@ describe('provider', () => {
 
 describe('login and linking', () => {
 	test('links the local account by username, whatever the case, then logs in', async () => {
-		const user = await addUser('Alexian');
+		const user = await addUser('Alice');
 
-		const { result } = await loginAs({ sub: 'sub-1', preferred_username: 'alexian' });
+		const { result } = await loginAs({ sub: 'sub-1', preferred_username: 'alice' });
 
 		expect(result.status).toBe('ok');
 		if (result.status !== 'ok') return;
 		expect(result.user.id).toBe(user.id);
 		expect(result.redirectTo).toBe('/settings');
-		expect(validateSession(result.token)?.user.username).toBe('Alexian');
-		expect(findByUsername('Alexian')?.oidcSubject).toBe('sub-1');
+		expect(validateSession(result.token)?.user.username).toBe('Alice');
+		expect(findByUsername('Alice')?.oidcSubject).toBe('sub-1');
 	});
 
 	test('afterwards the subject is enough, even if the username changed on either side', async () => {
-		await addUser('Alexian');
-		await loginAs({ sub: 'sub-1', preferred_username: 'alexian' });
+		await addUser('Alice');
+		await loginAs({ sub: 'sub-1', preferred_username: 'alice' });
 
 		db.run("UPDATE users SET username = 'renamed'");
 		const { result } = await loginAs({ sub: 'sub-1', preferred_username: 'someone-else' });
@@ -187,39 +187,39 @@ describe('login and linking', () => {
 	});
 
 	test('an identity without a matching account is refused', async () => {
-		await addUser('Alexian');
+		await addUser('Alice');
 		const { result } = await loginAs({ sub: 'sub-2', preferred_username: 'stranger' });
 		expect(result.status).toBe('no-account');
 	});
 
 	test('an identity without a username claim is refused', async () => {
-		await addUser('Alexian');
+		await addUser('Alice');
 		const { result } = await loginAs({ sub: 'sub-3' });
 		expect(result.status).toBe('no-account');
 	});
 
 	test('an account already linked to another identity cannot be taken over', async () => {
-		await addUser('Alexian');
-		await loginAs({ sub: 'sub-1', preferred_username: 'alexian' });
+		await addUser('Alice');
+		await loginAs({ sub: 'sub-1', preferred_username: 'alice' });
 
-		const { result } = await loginAs({ sub: 'sub-evil', preferred_username: 'Alexian' });
+		const { result } = await loginAs({ sub: 'sub-evil', preferred_username: 'Alice' });
 		expect(result.status).toBe('conflict');
-		expect(findByUsername('Alexian')?.oidcSubject).toBe('sub-1');
+		expect(findByUsername('Alice')?.oidcSubject).toBe('sub-1');
 	});
 });
 
 describe('protections', () => {
 	test('a state that is not the one given to the browser is refused', async () => {
-		await addUser('Alexian');
+		await addUser('Alice');
 		const { result } = await loginAs(
-			{ sub: 'sub-1', preferred_username: 'alexian' },
+			{ sub: 'sub-1', preferred_username: 'alice' },
 			{ state: 'forged' }
 		);
 		expect(result.status).toBe('error');
 	});
 
 	test('a flow can only be completed once', async () => {
-		await addUser('Alexian');
+		await addUser('Alice');
 		const started = await beginLogin(REDIRECT_URI, '/');
 		const params = started!.url.searchParams;
 
@@ -228,7 +228,7 @@ describe('protections', () => {
 			challenge: params.get('code_challenge')!,
 			nonce: params.get('nonce')!,
 			redirectUri: REDIRECT_URI,
-			claims: { sub: 'sub-1', preferred_username: 'alexian' }
+			claims: { sub: 'sub-1', preferred_username: 'alice' }
 		});
 
 		const callback = new URL(REDIRECT_URI);
@@ -240,7 +240,7 @@ describe('protections', () => {
 	});
 
 	test('an expired flow is refused', async () => {
-		await addUser('Alexian');
+		await addUser('Alice');
 		const started = await beginLogin(REDIRECT_URI, '/', 1000);
 
 		const callback = new URL(REDIRECT_URI);
@@ -253,24 +253,24 @@ describe('protections', () => {
 	});
 
 	test('an ID token with the wrong nonce is refused', async () => {
-		await addUser('Alexian');
+		await addUser('Alice');
 		nonceOverride = 'replayed';
-		const { result } = await loginAs({ sub: 'sub-1', preferred_username: 'alexian' });
+		const { result } = await loginAs({ sub: 'sub-1', preferred_username: 'alice' });
 		expect(result.status).toBe('error');
-		expect(findByUsername('Alexian')?.oidcSubject).toBeNull();
+		expect(findByUsername('Alice')?.oidcSubject).toBeNull();
 	});
 
 	test('a wrong client secret makes the login fail', async () => {
-		await addUser('Alexian');
+		await addUser('Alice');
 		saveOidcConfig({ enabled: true, issuer, clientId: 'spoolbox-id', clientSecret: 'wrong' });
 		clearOidcCache();
 
-		const { result } = await loginAs({ sub: 'sub-1', preferred_username: 'alexian' });
+		const { result } = await loginAs({ sub: 'sub-1', preferred_username: 'alice' });
 		expect(result.status).toBe('error');
 	});
 
 	test('no login can finish when the provider is disabled', async () => {
-		await addUser('Alexian');
+		await addUser('Alice');
 		const started = await beginLogin(REDIRECT_URI, '/');
 		saveOidcConfig({ enabled: false, issuer, clientId: 'spoolbox-id', clientSecret: 'shh' });
 

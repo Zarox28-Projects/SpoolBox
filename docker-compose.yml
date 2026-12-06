@@ -1,0 +1,17 @@
+services:
+  spoolbox:
+    container_name: spoolbox
+    build: .
+    image: ghcr.io/zarox28-projects/spoolbox:latest
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    environment:
+      # The address you type in your browser, without a trailing slash
+      ORIGIN: http://localhost:3000
+      # Behind a reverse proxy, also set the two lines below, see the README
+      # ADDRESS_HEADER: X-Forwarded-For
+      # XFF_DEPTH: 1
+    volumes:
+      # Must belong to uid and gid 1001: sudo chown -R 1001:1001 data
+      - ./data:/app/data

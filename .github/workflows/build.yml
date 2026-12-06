@@ -61,3 +61,4 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     secrets:
       API_TOKEN: ${{ secrets.API_TOKEN }}
+      UPDATE_API_URL: ${{ secrets.UPDATE_API_URL }}
