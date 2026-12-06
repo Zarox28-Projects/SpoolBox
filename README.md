@@ -3,6 +3,12 @@
     <img src="https://img.shields.io/badge/Svelte-%23f1413d.svg?logo=svelte&logoColor=white&style=for-the-badge"/>
     <img src="https://img.shields.io/badge/Bun-000000.svg?logo=bun&logoColor=white&style=for-the-badge"/>
     <img src="https://img.shields.io/badge/SQLite-003B57.svg?logo=sqlite&logoColor=white&style=for-the-badge"/>
+    <br/><br/>
+    <a href="https://github.com/user-attachments/assets/916bc1d7-662d-45d8-83d7-fb6f5f5bbe59">
+        <img src="https://github.com/user-attachments/assets/ad0eb3c1-73c7-42eb-8296-bf26a945e18a" width="720" alt="Spoolbox teaser"/>
+    </a>
+    <br/>
+    <sub>The teaser video, including its motion graphics, voice-over and music, was made with AI.</sub>
 </div>
 
 ---
@@ -10,6 +16,7 @@
 ## Table of Contents
 
 - [About](#about)
+- [Project Status](#project-status)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
 - [Getting Started](#getting-started)
@@ -17,12 +24,23 @@
 - [Authentication](#authentication)
 - [Deployment](#deployment)
 - [Data and Backups](#data-and-backups)
+- [License](#license)
 
 ## About
 
 Self-hosted inventory for 3D printer filament. Spoolbox shows what is loaded in the printer, what is drying, and what sits on the shelf, and tracks how much filament is left on every spool.
 
+The idea is to have one place that mirrors where every spool physically is, so you never have to guess which spool is in which slot, whether it has been dried, or whether there is enough left for the next print. You move a spool on the board when you move it in real life, and you weigh it to know what remains.
+
 It is built around a Bambu Lab X2D with its AMS 2 Pro, a Sovol SH01 filament dryer and a storage area, but the zones are easy to adapt.
+
+## Project Status
+
+Spoolbox is a tool made for my own use. It does exactly what I need for my setup, and I do not plan to adapt it to other setups or to add features for other people.
+
+It is also designed for a single user. There is one account, created on the first start, and no way to register more: everything in the app, including the filaments and the settings, is shared by whoever can log in, and nothing is separated per user.
+
+That said, you are welcome to use it as a base for your own project: fork it, change it, build something different from it. The only thing I ask is to be credited, see [License](#license).
 
 ## Features
 
@@ -91,11 +109,11 @@ The app is then available on <http://localhost:3000>. Migrations are applied aut
 
 The production server is configured by the Bun adapter, whose variables are documented in the [SvelteKit docs](https://svelte.dev/docs/kit/adapter-bun):
 
-| Variable          | Default | Description                                                              |
-| ----------------- | ------- | ------------------------------------------------------------------------ |
-| `HOST`, `PORT`    | `3000`  | Address the server listens on                                            |
-| `ORIGIN`          |         | Public address of the app. **Required**, otherwise form submissions fail |
-| `BODY_SIZE_LIMIT` | `512K`  | Maximum request size, which also limits the size of an imported backup   |
+| Variable          | Default | Description                                                                                       |
+| ----------------- | ------- | ------------------------------------------------------------------------------------------------- |
+| `HOST`, `PORT`    | `3000`  | Address the server listens on                                                                     |
+| `ORIGIN`          |         | Public address of the app. **Required**, otherwise form submissions fail                          |
+| `BODY_SIZE_LIMIT` | `512K`  | Maximum request size, which also limits the size of an imported backup (`5M` in the Docker image) |
 
 The single sign-on provider is not configured with environment variables: it is set from the Settings page.
 
@@ -147,7 +165,7 @@ Spoolbox can log users in with any OpenID Connect provider. The password login s
 
 A **Log in with SSO** button then appears on the login page.
 
-**How accounts are linked.** The first time someone logs in with the provider, Spoolbox looks for the account whose username is the same as the provider's username, ignoring the case: `alexian` in Authentik signs in to the account `Alexian`. The two are then linked through the provider's stable identifier, so renaming either side later changes nothing. An identity without a matching account is refused, nothing is created. An account already linked to another identity is never taken over.
+**How accounts are linked.** The first time someone logs in with the provider, Spoolbox looks for the account whose username is the same as the provider's username, ignoring the case: `alice` in Authentik signs in to the account `Alice`. The two are then linked through the provider's stable identifier, so renaming either side later changes nothing. An identity without a matching account is refused, nothing is created. An account already linked to another identity is never taken over.
 
 > [!IMPORTANT]
 > The automatic link trusts the username given by the provider. Restrict the application to the right people in the provider, otherwise anyone who can create a user with the same name could sign in to your account.
@@ -172,6 +190,8 @@ The container runs as an unprivileged user (uid and gid `1001`), so the folder m
 
 Set `ORIGIN` in `docker-compose.yml` to the address you type in your browser: `http://<ip>:3000` on a local network, or `https://<domain>` behind a reverse proxy. The single sign-on redirect address is built from it. The container exposes `/health`, which answers without a session and only when the database responds.
 
+Behind a reverse proxy, set `ADDRESS_HEADER=X-Forwarded-For` so that Spoolbox sees the real address of each client, and `XFF_DEPTH` to the number of proxies in front of it (`1` by default). Without it, every client shares the address of the proxy, and five failed logins from anyone block the login for everybody, see [Sessions](#sessions). Only set it when the proxy overwrites that header, otherwise a client can forge its address and bypass the limit.
+
 Updating an existing deployment applies the new migrations and creates the initial account, see [Authentication](#authentication): check the logs after the first start.
 
 ## Data and Backups
@@ -186,6 +206,12 @@ Updating an existing deployment applies the new migrations and creates the initi
   This copy contains the accounts, the password hashes and the single sign-on client secret: keep it private.
 
 - **Migrations** live in `migrations/` and are applied in order, once each. After the first real deployment, never edit a migration that has already been applied: add a new one.
+
+## License
+
+Spoolbox is released under the [MIT License](LICENSE). You can reuse, modify and build on this code, including for your own projects, as long as you keep the copyright notice and the license text in your copies. That notice credits Zarox28, so please also mention Spoolbox as the origin of your project, for example in your README.
+
+The software is provided as is, without warranty of any kind.
 
 ---
 

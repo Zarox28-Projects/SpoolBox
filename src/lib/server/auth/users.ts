@@ -37,7 +37,7 @@ export function getUser(id: number): User | null {
 	return row ? toUser(row) : null;
 }
 
-// The username column is case-insensitive, so "Alexian" and "alexian" are the same account
+// The username column is case-insensitive, so "Alice" and "alice" are the same account
 export function findByUsername(username: string): (User & { passwordHash: string }) | null {
 	const row = db
 		.query<UserRow, { username: string }>('SELECT * FROM users WHERE username = $username')

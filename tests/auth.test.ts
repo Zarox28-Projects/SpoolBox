@@ -32,7 +32,7 @@ beforeEach(() => {
 	resetThrottle();
 });
 
-async function addUser(username = 'Alexian', password = 'correct horse') {
+async function addUser(username = 'Alice', password = 'correct horse') {
 	return createUser(username, await hashPassword(password));
 }
 
@@ -62,34 +62,34 @@ describe('ensureAdmin', () => {
 
 describe('login', () => {
 	test('accepts the right password, whatever the case of the username', async () => {
-		await addUser('Alexian', 'secret-pass');
-		const result = await login('alexian', 'secret-pass', 'ip');
+		await addUser('Alice', 'secret-pass');
+		const result = await login('alice', 'secret-pass', 'ip');
 		expect(result.status).toBe('ok');
 	});
 
 	test('rejects a wrong password and an unknown user the same way', async () => {
-		await addUser('Alexian', 'secret-pass');
-		expect((await login('Alexian', 'nope', 'ip')).status).toBe('invalid');
+		await addUser('Alice', 'secret-pass');
+		expect((await login('Alice', 'nope', 'ip')).status).toBe('invalid');
 		expect((await login('ghost', 'secret-pass', 'ip')).status).toBe('invalid');
 	});
 
 	test('locks the client after 5 failures, then lets it retry', async () => {
-		await addUser('Alexian', 'secret-pass');
+		await addUser('Alice', 'secret-pass');
 		const now = 1_000_000;
 
-		for (let i = 0; i < 5; i++) await login('Alexian', 'bad', 'ip', now);
+		for (let i = 0; i < 5; i++) await login('Alice', 'bad', 'ip', now);
 
-		const locked = await login('Alexian', 'secret-pass', 'ip', now + 1000);
+		const locked = await login('Alice', 'secret-pass', 'ip', now + 1000);
 		expect(locked.status).toBe('throttled');
 
-		const later = await login('Alexian', 'secret-pass', 'ip', now + 6 * 60 * 1000);
+		const later = await login('Alice', 'secret-pass', 'ip', now + 6 * 60 * 1000);
 		expect(later.status).toBe('ok');
 	});
 
 	test('another client is not locked', async () => {
-		await addUser('Alexian', 'secret-pass');
-		for (let i = 0; i < 5; i++) await login('Alexian', 'bad', 'attacker');
-		expect((await login('Alexian', 'secret-pass', 'me')).status).toBe('ok');
+		await addUser('Alice', 'secret-pass');
+		for (let i = 0; i < 5; i++) await login('Alice', 'bad', 'attacker');
+		expect((await login('Alice', 'secret-pass', 'me')).status).toBe('ok');
 	});
 });
 
@@ -98,7 +98,7 @@ describe('sessions', () => {
 		const user = await addUser();
 		const { token } = createSession(user.id);
 
-		expect(validateSession(token)?.user.username).toBe('Alexian');
+		expect(validateSession(token)?.user.username).toBe('Alice');
 		const stored = db.query<{ token_hash: string }, []>('SELECT token_hash FROM sessions').get()!;
 		expect(stored.token_hash).not.toBe(token);
 	});
@@ -167,13 +167,13 @@ describe('account changes', () => {
 		const user = await addUser('admin');
 		await addUser('Other');
 
-		expect(renameUser(user.id, 'Alexian')).toBe('ok');
+		expect(renameUser(user.id, 'Alice')).toBe('ok');
 		expect(renameUser(user.id, 'other')).toBe('taken');
-		expect(findByUsername('alexian')?.id).toBe(user.id);
+		expect(findByUsername('alice')?.id).toBe(user.id);
 	});
 
 	test('changing the password needs the current one and logs out other devices', async () => {
-		const user = await addUser('Alexian', 'old-password');
+		const user = await addUser('Alice', 'old-password');
 		const current = createSession(user.id);
 		const other = createSession(user.id);
 
@@ -184,8 +184,8 @@ describe('account changes', () => {
 
 		expect(validateSession(current.token)).not.toBeNull();
 		expect(validateSession(other.token)).toBeNull();
-		expect((await login('Alexian', 'old-password', 'ip')).status).toBe('invalid');
-		expect((await login('Alexian', 'new-password', 'ip')).status).toBe('ok');
+		expect((await login('Alice', 'old-password', 'ip')).status).toBe('invalid');
+		expect((await login('Alice', 'new-password', 'ip')).status).toBe('ok');
 	});
 });
 
