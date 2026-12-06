@@ -181,20 +181,20 @@
 		</div>
 	</div>
 
-	<div class="flex flex-wrap items-center justify-between gap-3">
+	<div class="flex min-h-7 flex-wrap items-center justify-between gap-3">
 		<div class="flex items-center gap-2">
 			<Switch id="low-only" bind:checked={lowOnly} />
 			<Label for="low-only">{m.filter_low_stock()}</Label>
 		</div>
 
 		<div class="flex items-center gap-3 text-sm text-muted-foreground">
-			<span>{m.filaments_count({ shown: filtered.length, total: filaments.length })}</span>
 			{#if isFiltered}
 				<Button variant="ghost" size="sm" onclick={resetFilters}>
 					<X />
 					{m.reset_filters()}
 				</Button>
 			{/if}
+			<span>{m.filaments_count({ shown: filtered.length, total: filaments.length })}</span>
 		</div>
 	</div>
 
