@@ -109,11 +109,11 @@ The app is then available on <http://localhost:3000>. Migrations are applied aut
 
 The production server is configured by the Bun adapter, whose variables are documented in the [SvelteKit docs](https://svelte.dev/docs/kit/adapter-bun):
 
-| Variable          | Default | Description                                                              |
-| ----------------- | ------- | ------------------------------------------------------------------------ |
-| `HOST`, `PORT`    | `3000`  | Address the server listens on                                            |
-| `ORIGIN`          |         | Public address of the app. **Required**, otherwise form submissions fail |
-| `BODY_SIZE_LIMIT` | `512K`  | Maximum request size, which also limits the size of an imported backup   |
+| Variable          | Default | Description                                                                                       |
+| ----------------- | ------- | ------------------------------------------------------------------------------------------------- |
+| `HOST`, `PORT`    | `3000`  | Address the server listens on                                                                     |
+| `ORIGIN`          |         | Public address of the app. **Required**, otherwise form submissions fail                          |
+| `BODY_SIZE_LIMIT` | `512K`  | Maximum request size, which also limits the size of an imported backup (`5M` in the Docker image) |
 
 The single sign-on provider is not configured with environment variables: it is set from the Settings page.
 
@@ -165,7 +165,7 @@ Spoolbox can log users in with any OpenID Connect provider. The password login s
 
 A **Log in with SSO** button then appears on the login page.
 
-**How accounts are linked.** The first time someone logs in with the provider, Spoolbox looks for the account whose username is the same as the provider's username, ignoring the case: `alexian` in Authentik signs in to the account `Alexian`. The two are then linked through the provider's stable identifier, so renaming either side later changes nothing. An identity without a matching account is refused, nothing is created. An account already linked to another identity is never taken over.
+**How accounts are linked.** The first time someone logs in with the provider, Spoolbox looks for the account whose username is the same as the provider's username, ignoring the case: `alice` in Authentik signs in to the account `Alice`. The two are then linked through the provider's stable identifier, so renaming either side later changes nothing. An identity without a matching account is refused, nothing is created. An account already linked to another identity is never taken over.
 
 > [!IMPORTANT]
 > The automatic link trusts the username given by the provider. Restrict the application to the right people in the provider, otherwise anyone who can create a user with the same name could sign in to your account.
@@ -189,6 +189,8 @@ docker logs spoolbox            # the password of the initial account is printed
 The container runs as an unprivileged user (uid and gid `1001`), so the folder mounted on `/app/data` must belong to it. Keep that folder on a local disk: SQLite's WAL mode is not reliable on network file systems.
 
 Set `ORIGIN` in `docker-compose.yml` to the address you type in your browser: `http://<ip>:3000` on a local network, or `https://<domain>` behind a reverse proxy. The single sign-on redirect address is built from it. The container exposes `/health`, which answers without a session and only when the database responds.
+
+Behind a reverse proxy, set `ADDRESS_HEADER=X-Forwarded-For` so that Spoolbox sees the real address of each client, and `XFF_DEPTH` to the number of proxies in front of it (`1` by default). Without it, every client shares the address of the proxy, and five failed logins from anyone block the login for everybody, see [Sessions](#sessions). Only set it when the proxy overwrites that header, otherwise a client can forge its address and bypass the limit.
 
 Updating an existing deployment applies the new migrations and creates the initial account, see [Authentication](#authentication): check the logs after the first start.
 
