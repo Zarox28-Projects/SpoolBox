@@ -253,8 +253,8 @@
 								{/if}
 							</div>
 						</Card.Header>
-						<Card.Content class="flex flex-col gap-4">
-							<div class="flex flex-col gap-1">
+						<Card.Content class="flex flex-1 flex-col gap-4">
+							<div class="flex flex-1 flex-col gap-1">
 								<p class="font-medium">{info.use()}</p>
 								<p class="text-sm leading-relaxed text-muted-foreground">{info.about()}</p>
 							</div>
