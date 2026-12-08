@@ -2,6 +2,7 @@ import { fail } from '@sveltejs/kit';
 import { setError, superValidate } from 'sveltekit-superforms';
 import { zod4 } from 'sveltekit-superforms/adapters';
 
+import { colorLabel } from '#lib/color-names.js';
 import { m } from '#lib/paraglide/messages.js';
 import { filamentFormSchema } from '#lib/schemas/filament-form.js';
 import { createLogger } from '#lib/server/logger.js';
@@ -23,11 +24,16 @@ export const load: PageServerLoad = async () => {
 	// 'sv-SE' formats the local date as YYYY-MM-DD
 	const today = new Date().toLocaleDateString('sv-SE');
 
+	// The default swatch comes pre-selected, so its name has to be filled in as well
+	const colors = listColors();
+	const defaultHex = '#FFFFFF';
+	const defaultColor = colors.find((color) => color.hex.toLowerCase() === defaultHex.toLowerCase());
+
 	return {
 		brands: listBrands(),
 		supports: listSupports(),
 		coreInventory: getCoreInventory(),
-		colors: listColors(),
+		colors,
 		occupiedSlots: listFilaments().flatMap((filament) =>
 			filament.slot === null ? [] : [{ location: filament.location, slot: filament.slot }]
 		),
@@ -37,8 +43,8 @@ export const load: PageServerLoad = async () => {
 				customBrand: '',
 				material: 'PLA',
 				line: '',
-				colorName: '',
-				colorHex: '#FFFFFF',
+				colorName: defaultColor ? colorLabel(defaultColor.name) : '',
+				colorHex: defaultHex,
 				supportId: 'none',
 				hasCore: false,
 				addedOn: today,
