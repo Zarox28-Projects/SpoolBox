@@ -31,7 +31,7 @@
 >
 	<div class="mx-auto flex h-14 max-w-5xl items-center gap-4 px-4">
 		<a href="/" aria-label="Spoolbox">
-			<AppLogo nameClass="hidden sm:inline" />
+			<AppLogo nameClass="hidden lg:inline" />
 		</a>
 
 		<!-- Desktop navigation: inline in the header -->
@@ -44,12 +44,12 @@
 					aria-label={link.label()}
 					title={link.label()}
 					class={cn(
-						'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
+						'flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium whitespace-nowrap text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground',
 						active && 'bg-accent text-accent-foreground'
 					)}
 				>
 					<link.icon class={cn('size-4', active && 'text-primary')} />
-					<span>{link.label()}</span>
+					<span class="hidden lg:inline">{link.label()}</span>
 				</a>
 			{/each}
 		</nav>
