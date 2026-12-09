@@ -1,6 +1,5 @@
 import { redirect } from '@sveltejs/kit';
 
-import { localizeHref } from '#lib/paraglide/runtime.js';
 import { OIDC_STATE_COOKIE } from '#lib/server/auth/cookie.js';
 import { safeRedirectTarget } from '#lib/server/auth/guard.js';
 import { beginLogin } from '#lib/server/auth/oidc.js';
@@ -18,7 +17,7 @@ export const GET: RequestHandler = async ({ url, cookies }) => {
 		// The provider cannot be reached: the login page explains it
 	}
 
-	if (!started) redirect(303, `${localizeHref('/login')}?error=oidc`);
+	if (!started) redirect(303, '/login?error=oidc');
 
 	// Ties this login to the browser that started it
 	cookies.set(OIDC_STATE_COOKIE, started.state, {

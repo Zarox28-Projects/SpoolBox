@@ -1,6 +1,5 @@
 import { redirect } from '@sveltejs/kit';
 
-import { localizeHref } from '#lib/paraglide/runtime.js';
 import { clearSessionCookie } from '#lib/server/auth/cookie.js';
 import { deleteSession, SESSION_COOKIE } from '#lib/server/auth/sessions.js';
 
@@ -12,5 +11,5 @@ export const POST: RequestHandler = ({ cookies }) => {
 	if (token) deleteSession(token);
 	clearSessionCookie(cookies);
 
-	redirect(303, localizeHref('/login'));
+	redirect(303, '/login');
 };
