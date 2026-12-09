@@ -9,12 +9,13 @@ import {
 	getOrCreateBrand,
 	listBrands,
 	listSupports,
+	renameBrand,
 	setCoreTotal,
 	setLowStockPercent,
 	setSupportQuantity,
 	setSupportWeight
 } from '#lib/server/repositories/catalog.js';
-import { getFilament } from '#lib/server/repositories/filaments.js';
+import { getFilament, listFilaments } from '#lib/server/repositories/filaments.js';
 
 import { addFilament, addSupport, resetDatabase } from '../helpers.ts';
 
@@ -27,6 +28,27 @@ describe('brands', () => {
 
 		expect(second).toBe(first);
 		expect(listBrands()).toHaveLength(1);
+	});
+
+	test('a brand can be renamed, and its filaments follow', () => {
+		const id = getOrCreateBrand('Bambu');
+		addFilament({ brandId: id });
+
+		expect(renameBrand(id, 'Bambu Lab')).toBe('updated');
+		expect(listBrands().map((brand) => brand.name)).toContain('Bambu Lab');
+		expect(listFilaments().find((filament) => filament.brandId === id)?.brandName).toBe(
+			'Bambu Lab'
+		);
+		expect(renameBrand(id, 'BAMBU LAB')).toBe('updated');
+		expect(renameBrand(99999, 'Nobody')).toBe('not-found');
+	});
+
+	test('a brand cannot take the name of another one, whatever the case', () => {
+		getOrCreateBrand('eSun');
+		const id = getOrCreateBrand('Sunlu');
+
+		expect(renameBrand(id, 'ESUN')).toBe('taken');
+		expect(listBrands().map((brand) => brand.name)).toEqual(['eSun', 'Sunlu']);
 	});
 
 	test('an unused brand can be deleted', () => {

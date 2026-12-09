@@ -1,7 +1,6 @@
 <script lang="ts">
-	import DeleteConfirm from '#lib/components/settings/delete-confirm.svelte';
 	import QuantityStepper from '#lib/components/settings/quantity-stepper.svelte';
-	import SupportWeightDialog from '#lib/components/settings/support-weight-dialog.svelte';
+	import SupportEditDialog from '#lib/components/settings/support-edit-dialog.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import type { Support } from '#lib/types.js';
@@ -27,6 +26,5 @@
 		min={support.used}
 		fields={{ id: support.id }}
 	/>
-	<SupportWeightDialog id={support.id} name={support.name} weightG={support.weightG} />
-	<DeleteConfirm action="?/deleteSupport" id={support.id} name={support.name} />
+	<SupportEditDialog {support} />
 </span>

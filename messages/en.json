@@ -7,6 +7,8 @@
 	"brand_name": "Brand name",
 	"brand_name_placeholder": "Bambu Lab",
 	"brand_added": "Brand added",
+	"brand_edit_title": "Edit {name}",
+	"brand_edit_description": "The new name is shown everywhere this brand is used.",
 	"supports_title": "Spool supports",
 	"supports_description": "Empty spools and holders with their weight, used to compute the remaining filament from a weighing.",
 	"support_name": "Name",
