@@ -7,6 +7,8 @@
 	"brand_name": "Nom de la marque",
 	"brand_name_placeholder": "Bambu Lab",
 	"brand_added": "Marque ajoutée",
+	"brand_edit_title": "Modifier {name}",
+	"brand_edit_description": "Le nouveau nom s'affiche partout où cette marque est utilisée.",
 	"supports_title": "Supports de bobine",
 	"supports_description": "Bobines vides et supports avec leur poids, utilisés pour calculer le filament restant à partir d'une pesée.",
 	"support_name": "Nom",

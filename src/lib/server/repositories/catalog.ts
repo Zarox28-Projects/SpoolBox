@@ -32,6 +32,19 @@ export function getOrCreateBrand(name: string): number {
 		})!.id;
 }
 
+// Returns 'taken' when another brand already has this name (case-insensitive)
+export function renameBrand(id: number, name: string): 'updated' | 'not-found' | 'taken' {
+	try {
+		const changes = db
+			.query('UPDATE brands SET name = $name WHERE id = $id')
+			.run({ id, name }).changes;
+		return changes > 0 ? 'updated' : 'not-found';
+	} catch (error) {
+		if (isUniqueError(error)) return 'taken';
+		throw error;
+	}
+}
+
 export function deleteBrand(id: number): DeleteResult {
 	try {
 		return db.query('DELETE FROM brands WHERE id = $id').run({ id }).changes > 0

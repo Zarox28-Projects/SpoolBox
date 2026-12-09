@@ -6,8 +6,8 @@
 	import { zod4Client } from 'sveltekit-superforms/adapters';
 
 	import AccountCard from '#lib/components/settings/account-card.svelte';
+	import BrandEditDialog from '#lib/components/settings/brand-edit-dialog.svelte';
 	import DataCard from '#lib/components/settings/data-card.svelte';
-	import DeleteConfirm from '#lib/components/settings/delete-confirm.svelte';
 	import ItemList from '#lib/components/settings/item-list.svelte';
 	import OidcCard from '#lib/components/settings/oidc-card.svelte';
 	import QuantityStepper from '#lib/components/settings/quantity-stepper.svelte';
@@ -133,7 +133,7 @@
 					<ItemList items={data.brands} key={(brand) => brand.id}>
 						{#snippet row(brand)}
 							<span>{brand.name}</span>
-							<DeleteConfirm action="?/deleteBrand" id={brand.id} name={brand.name} />
+							<BrandEditDialog {brand} />
 						{/snippet}
 					</ItemList>
 				</SettingsCard>

@@ -13,6 +13,11 @@ export const brandInputSchema = z.object({
 	name: requiredText(50)
 });
 
+// Plain form post (no Superforms), validated by the action itself
+export const brandRenamePostSchema = brandInputSchema.extend({
+	id: z.coerce.number().int().positive()
+});
+
 const quantity = () =>
 	z
 		.number({ error: () => m.err_invalid_number() })

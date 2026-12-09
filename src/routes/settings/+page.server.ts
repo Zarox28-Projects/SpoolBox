@@ -6,6 +6,7 @@ import { m } from '#lib/paraglide/messages.js';
 import { oidcSchema, passwordSchema, usernameSchema } from '#lib/schemas/auth.js';
 import {
 	brandInputSchema,
+	brandRenamePostSchema,
 	lowStockSchema,
 	quantityPostSchema,
 	supportInputSchema,
@@ -25,6 +26,7 @@ import {
 	getOrCreateBrand,
 	listBrands,
 	listSupports,
+	renameBrand,
 	setCoreTotal,
 	setLowStockPercent,
 	setSupportQuantity,
@@ -84,6 +86,18 @@ export const actions: Actions = {
 		const id = getOrCreateBrand(form.data.name);
 		log.info({ id, name: form.data.name }, 'Brand created');
 		return { form };
+	},
+
+	renameBrand: async ({ request }) => {
+		const parsed = brandRenamePostSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) return fail(400, { error: 'invalid' });
+
+		const result = renameBrand(parsed.data.id, parsed.data.name);
+		if (result === 'taken') return fail(409, { error: 'taken' });
+		if (result === 'not-found') return fail(404, { error: 'not-found' });
+
+		log.info({ id: parsed.data.id, name: parsed.data.name }, 'Brand renamed');
+		return { updated: true };
 	},
 
 	deleteBrand: async ({ request }) => {
