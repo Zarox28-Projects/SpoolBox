@@ -1,7 +1,7 @@
 import { json, redirect } from '@sveltejs/kit';
 import { sequence, type Handle } from '@sveltejs/kit/hooks';
 
-import { deLocalizeUrl, getTextDirection, localizeHref } from '#lib/paraglide/runtime.js';
+import { getTextDirection } from '#lib/paraglide/runtime.js';
 import { paraglideMiddleware } from '#lib/paraglide/server.js';
 import { ensureAdmin } from '#lib/server/auth/bootstrap.js';
 import { clearSessionCookie, setSessionCookie } from '#lib/server/auth/cookie.js';
@@ -47,14 +47,14 @@ const handleAuth: Handle = async ({ event, resolve }) => {
 
 	if (event.locals.user) return resolve(event);
 
-	const pathname = deLocalizeUrl(event.url).pathname;
+	const pathname = event.url.pathname;
 	if (isPublicPath(pathname)) return resolve(event);
 
 	if (isApiPath(pathname)) return json({ error: 'unauthorized' }, { status: 401 });
 
 	const target = pathname + event.url.search;
 	const next = target === '/' ? '' : `?redirectTo=${encodeURIComponent(target)}`;
-	redirect(303, localizeHref(`/login${next}`));
+	redirect(303, `/login${next}`);
 };
 
 export const handle: Handle = sequence(handleParaglide, handleAuth);
