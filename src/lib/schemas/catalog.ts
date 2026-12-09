@@ -26,6 +26,12 @@ export const quantityPostSchema = z.object({
 	quantity: z.coerce.number().int().min(0).max(999)
 });
 
+// Plain form post (no Superforms), validated by the action itself
+export const supportWeightPostSchema = z.object({
+	id: z.coerce.number().int().positive(),
+	weightG: z.coerce.number().positive().max(1000)
+});
+
 export const supportInputSchema = z.object({
 	name: requiredText(50),
 	weightG: z

@@ -8,7 +8,8 @@ import {
 	brandInputSchema,
 	lowStockSchema,
 	quantityPostSchema,
-	supportInputSchema
+	supportInputSchema,
+	supportWeightPostSchema
 } from '#lib/schemas/catalog.js';
 import { getOidcConfig, saveOidcConfig } from '#lib/server/auth/oidc-config.js';
 import { checkProvider, clearOidcCache } from '#lib/server/auth/oidc.js';
@@ -26,7 +27,8 @@ import {
 	listSupports,
 	setCoreTotal,
 	setLowStockPercent,
-	setSupportQuantity
+	setSupportQuantity,
+	setSupportWeight
 } from '#lib/server/repositories/catalog.js';
 import { getDataCounts } from '#lib/server/services/backup.js';
 
@@ -115,6 +117,18 @@ export const actions: Actions = {
 		if (result === 'not-found') return fail(404, { error: 'not-found' });
 
 		log.info({ id: parsed.data.id, quantity: parsed.data.quantity }, 'Support quantity updated');
+		return { updated: true };
+	},
+
+	supportWeight: async ({ request }) => {
+		const parsed = supportWeightPostSchema.safeParse(Object.fromEntries(await request.formData()));
+		if (!parsed.success) return fail(400, { error: 'invalid' });
+
+		if (setSupportWeight(parsed.data.id, parsed.data.weightG) === 'not-found') {
+			return fail(404, { error: 'not-found' });
+		}
+
+		log.info({ id: parsed.data.id, weightG: parsed.data.weightG }, 'Support weight updated');
 		return { updated: true };
 	},
 

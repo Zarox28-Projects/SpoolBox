@@ -11,8 +11,10 @@ import {
 	listSupports,
 	setCoreTotal,
 	setLowStockPercent,
-	setSupportQuantity
+	setSupportQuantity,
+	setSupportWeight
 } from '#lib/server/repositories/catalog.js';
+import { getFilament } from '#lib/server/repositories/filaments.js';
 
 import { addFilament, addSupport, resetDatabase } from '../helpers.ts';
 
@@ -68,6 +70,17 @@ describe('spool supports', () => {
 		expect(setSupportQuantity(support.id, 2)).toBe('updated');
 		expect(listSupports()[0]).toMatchObject({ quantity: 2, used: 2 });
 		expect(setSupportQuantity(99999, 5)).toBe('not-found');
+	});
+
+	test('changing the weight of a support updates the remaining weight of its filaments', () => {
+		const support = addSupport(250, 3, 'Spool');
+		const filament = addFilament({ supportId: support.id, grossWeightG: 700 });
+		expect(getFilament(filament.id)?.remainingG).toBe(450);
+
+		expect(setSupportWeight(support.id, 230)).toBe('updated');
+		expect(listSupports()[0].weightG).toBe(230);
+		expect(getFilament(filament.id)?.remainingG).toBe(470);
+		expect(setSupportWeight(99999, 100)).toBe('not-found');
 	});
 
 	test('a support used by a filament cannot be deleted', () => {

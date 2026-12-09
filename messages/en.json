@@ -13,6 +13,8 @@
 	"support_name_placeholder": "Printed Bambu spool",
 	"support_weight": "Empty weight (g)",
 	"support_added": "Spool support added",
+	"support_edit_title": "Edit {name}",
+	"support_edit_description": "The remaining weight of the filaments using this support is recalculated.",
 	"alerts_title": "Low stock alert",
 	"alerts_description": "A spool is flagged when its remaining filament falls below this percentage.",
 	"low_stock_percent": "Threshold (%)",

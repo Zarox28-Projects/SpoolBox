@@ -13,6 +13,8 @@
 	"support_name_placeholder": "Bobine Bambu imprimée",
 	"support_weight": "Poids à vide (g)",
 	"support_added": "Support de bobine ajouté",
+	"support_edit_title": "Modifier {name}",
+	"support_edit_description": "Le poids restant des bobines qui utilisent ce support est recalculé.",
 	"alerts_title": "Alerte de stock bas",
 	"alerts_description": "Une bobine est signalée quand son filament restant passe sous ce pourcentage.",
 	"low_stock_percent": "Seuil (%)",
