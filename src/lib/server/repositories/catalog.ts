@@ -84,6 +84,14 @@ export function createSupport(name: string, weightG: number, quantity: number): 
 	}
 }
 
+// The remaining weight of the filaments is computed from the support weight, so they follow it
+export function setSupportWeight(id: number, weightG: number): 'updated' | 'not-found' {
+	const changes = db
+		.query('UPDATE spool_supports SET weight_g = $weightG WHERE id = $id')
+		.run({ id, weightG }).changes;
+	return changes > 0 ? 'updated' : 'not-found';
+}
+
 export type QuantityResult = 'updated' | 'not-found' | 'below-usage';
 
 // The quantity owned cannot drop below what is currently in use
