@@ -48,8 +48,9 @@
 		onSuccess?: () => void;
 	} = $props();
 
-	// Number of spools of the batch being submitted, for the confirmation message
+	// What the batch being submitted will do, for the confirmation message
 	let submittedCount = 1;
+	let submittedOverflow = 0;
 
 	// svelte-ignore state_referenced_locally
 	const form = superForm(initialForm, {
@@ -57,14 +58,12 @@
 		resetForm: mode === 'create',
 		onSubmit: ({ formData }) => {
 			submittedCount = Number(formData.get('quantity')) || 1;
+			submittedOverflow = overflowCount;
 		},
 		onUpdated: ({ form }) => {
 			if (!form.valid) return;
 			if (mode === 'edit') toast.success(m.saved());
-			else
-				toast.success(
-					submittedCount > 1 ? m.filaments_created({ count: submittedCount }) : m.filament_created()
-				);
+			else toast.success(createdMessage());
 			onSuccess?.();
 		}
 	});
@@ -166,6 +165,23 @@
 			$formData.grossWeightG = maxGross;
 		}
 	});
+
+	function createdMessage(): string {
+		if (submittedCount === 1) return m.filament_created();
+		return submittedOverflow > 0
+			? m.filaments_created_overflow({ count: submittedCount, buffer: submittedOverflow })
+			: m.filaments_created({ count: submittedCount });
+	}
+
+	// A slot holds a single spool: the batch fills the free slots of the chosen device and the rest
+	// goes to the buffer. A place without slots takes them all.
+	const freeSlots = $derived(slotItems.filter((item) => !item.disabled).length);
+	const overflowCount = $derived(
+		slotCapacity > 0 ? Math.max(0, (Number($formData.quantity) || 1) - freeSlots) : 0
+	);
+	const locationLabel = $derived(
+		locationItems.find((item) => item.value === $formData.location)?.label ?? ''
+	);
 
 	// Every spool of the batch needs its own support and core, so the stock caps the quantity
 	const maxQuantity = $derived.by(() => {
@@ -346,9 +362,6 @@
 						<div class="flex items-center justify-between gap-4">
 							<div class="flex min-w-0 flex-col gap-1">
 								<Form.Label>{m.quantity()}</Form.Label>
-								{#if $formData.quantity > 1 && $formData.location !== 'buffer'}
-									<Form.Description>{m.quantity_hint()}</Form.Description>
-								{/if}
 							</div>
 							<NumberStepper
 								{...props}
@@ -358,6 +371,19 @@
 								step={1}
 							/>
 						</div>
+						<Form.Description
+							class={overflowCount > 0 ? 'text-amber-600 dark:text-amber-400' : undefined}
+						>
+							{#if overflowCount > 0}
+								{m.quantity_overflow({
+									location: locationLabel,
+									fit: freeSlots,
+									count: $formData.quantity
+								})}
+							{:else}
+								{m.quantity_hint()}
+							{/if}
+						</Form.Description>
 					{/snippet}
 				</Form.Control>
 				<Form.FieldErrors />

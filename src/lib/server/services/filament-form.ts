@@ -6,7 +6,7 @@ import type { Filament } from '#lib/types.js';
 
 import { db } from '../db/index.ts';
 import { getOrCreateBrand, listColors } from '../repositories/catalog.ts';
-import { createFilament } from '../repositories/filaments.ts';
+import { createFilament, findBySlot } from '../repositories/filaments.ts';
 
 // A palette color picked or typed in the current language is stored under its canonical name,
 // so it is translated when displayed, whatever language the filament was created in
@@ -42,14 +42,31 @@ export function toPlacement(data: FilamentFormData): Placement {
 	};
 }
 
-// Adds `quantity` identical spools in one transaction. The first one takes the chosen place; a
-// slot holds a single spool, so the others wait in the buffer until they are placed.
+// Where each spool of a batch goes. A slot holds a single spool, so the chosen slot takes the
+// first one, the other free slots of the same device take the next ones, and what does not fit
+// waits in the buffer. A place without slots (storage, buffer) takes them all.
+export function planPlacements(placement: Placement, count: number): Placement[] {
+	if (placement.slot === null) return Array.from({ length: count }, () => placement);
+
+	const slots = [
+		placement.slot,
+		...Array.from({ length: SLOT_CAPACITY[placement.location] }, (_, index) => index + 1).filter(
+			(slot) => slot !== placement.slot && !findBySlot(placement.location, slot)
+		)
+	];
+
+	return Array.from({ length: count }, (_, index) =>
+		index < slots.length
+			? { location: placement.location, slot: slots[index] }
+			: { location: 'buffer', slot: null }
+	);
+}
+
+// Adds `quantity` identical spools in one transaction, at the chosen place as far as it goes
 export function createFilaments(data: FilamentFormData, placement: Placement): Filament[] {
 	const input = toFilamentInput(data);
 
 	return db.transaction(() =>
-		Array.from({ length: data.quantity }, (_, index) =>
-			createFilament(input, index === 0 ? placement : { location: 'buffer', slot: null })
-		)
+		planPlacements(placement, data.quantity).map((target) => createFilament(input, target))
 	)();
 }
