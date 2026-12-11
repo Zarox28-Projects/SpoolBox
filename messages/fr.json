@@ -45,7 +45,7 @@
 	"filament_created": "Filament ajouté",
 	"filaments_created": "{count} filaments ajoutés",
 	"quantity": "Quantité",
-	"quantity_hint": "Bobines identiques à ajouter. La première va à l'emplacement choisi, les autres dans le buffer.",
+	"quantity_hint": "La première bobine va à l'emplacement choisi, les autres dans le buffer.",
 	"brand": "Marque",
 	"brand_select_placeholder": "Choisis une marque",
 	"brand_custom_option": "Autre marque…",

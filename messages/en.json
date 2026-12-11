@@ -45,7 +45,7 @@
 	"filament_created": "Filament added",
 	"filaments_created": "{count} filaments added",
 	"quantity": "Quantity",
-	"quantity_hint": "Identical spools to add. The first goes to the chosen place, the others to the buffer.",
+	"quantity_hint": "The first spool goes to the chosen location, the others to the buffer.",
 	"brand": "Brand",
 	"brand_select_placeholder": "Select a brand",
 	"brand_custom_option": "Other brand…",

@@ -316,27 +316,6 @@
 	</Form.Field>
 
 	{#if mode === 'create'}
-		<Form.Field {form} name="quantity" class="rounded-md border p-3">
-			<Form.Control>
-				{#snippet children({ props })}
-					<div class="flex items-center justify-between gap-4">
-						<div class="flex min-w-0 flex-col gap-1">
-							<Form.Label>{m.quantity()}</Form.Label>
-							<Form.Description>{m.quantity_hint()}</Form.Description>
-						</div>
-						<NumberStepper
-							{...props}
-							bind:value={$formData.quantity}
-							min={1}
-							max={maxQuantity}
-							step={1}
-						/>
-					</div>
-				{/snippet}
-			</Form.Control>
-			<Form.FieldErrors />
-		</Form.Field>
-
 		<div class="grid gap-4 sm:grid-cols-2">
 			<SelectField
 				{form}
@@ -360,6 +339,31 @@
 	{/if}
 
 	<div class="divide-y rounded-md border">
+		{#if mode === 'create'}
+			<Form.Field {form} name="quantity" class="p-3">
+				<Form.Control>
+					{#snippet children({ props })}
+						<div class="flex items-center justify-between gap-4">
+							<div class="flex min-w-0 flex-col gap-1">
+								<Form.Label>{m.quantity()}</Form.Label>
+								{#if $formData.quantity > 1 && $formData.location !== 'buffer'}
+									<Form.Description>{m.quantity_hint()}</Form.Description>
+								{/if}
+							</div>
+							<NumberStepper
+								{...props}
+								bind:value={$formData.quantity}
+								min={1}
+								max={maxQuantity}
+								step={1}
+							/>
+						</div>
+					{/snippet}
+				</Form.Control>
+				<Form.FieldErrors />
+			</Form.Field>
+		{/if}
+
 		<Form.Field {form} name="initialWeightG" class="p-3">
 			<Form.Control>
 				{#snippet children({ props })}
