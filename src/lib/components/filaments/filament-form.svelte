@@ -13,7 +13,7 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
-	import { MATERIALS, SLOT_CAPACITY } from '#lib/constants.js';
+	import { MATERIALS, MAX_SPOOLS_PER_ADD, SLOT_CAPACITY } from '#lib/constants.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { filamentFormSchema } from '#lib/schemas/filament-form.js';
 	import type { Brand, ColorPreset, CoreInventory, Support } from '#lib/types.js';
@@ -48,13 +48,23 @@
 		onSuccess?: () => void;
 	} = $props();
 
+	// Number of spools of the batch being submitted, for the confirmation message
+	let submittedCount = 1;
+
 	// svelte-ignore state_referenced_locally
 	const form = superForm(initialForm, {
 		validators: zod4Client(filamentFormSchema),
 		resetForm: mode === 'create',
+		onSubmit: ({ formData }) => {
+			submittedCount = Number(formData.get('quantity')) || 1;
+		},
 		onUpdated: ({ form }) => {
 			if (!form.valid) return;
-			toast.success(mode === 'create' ? m.filament_created() : m.saved());
+			if (mode === 'edit') toast.success(m.saved());
+			else
+				toast.success(
+					submittedCount > 1 ? m.filaments_created({ count: submittedCount }) : m.filament_created()
+				);
 			onSuccess?.();
 		}
 	});
@@ -154,6 +164,21 @@
 	$effect(() => {
 		if (maxGross > 0 && Number($formData.grossWeightG) > maxGross) {
 			$formData.grossWeightG = maxGross;
+		}
+	});
+
+	// Every spool of the batch needs its own support and core, so the stock caps the quantity
+	const maxQuantity = $derived.by(() => {
+		let max = MAX_SPOOLS_PER_ADD;
+		const support = supports.find((item) => String(item.id) === $formData.supportId);
+		if (support) max = Math.min(max, Math.max(1, support.quantity - support.used));
+		if ($formData.hasCore) max = Math.min(max, Math.max(1, coreFree));
+		return max;
+	});
+
+	$effect(() => {
+		if (mode === 'create' && Number($formData.quantity) > maxQuantity) {
+			$formData.quantity = maxQuantity;
 		}
 	});
 
@@ -291,6 +316,27 @@
 	</Form.Field>
 
 	{#if mode === 'create'}
+		<Form.Field {form} name="quantity" class="rounded-md border p-3">
+			<Form.Control>
+				{#snippet children({ props })}
+					<div class="flex items-center justify-between gap-4">
+						<div class="flex min-w-0 flex-col gap-1">
+							<Form.Label>{m.quantity()}</Form.Label>
+							<Form.Description>{m.quantity_hint()}</Form.Description>
+						</div>
+						<NumberStepper
+							{...props}
+							bind:value={$formData.quantity}
+							min={1}
+							max={maxQuantity}
+							step={1}
+						/>
+					</div>
+				{/snippet}
+			</Form.Control>
+			<Form.FieldErrors />
+		</Form.Field>
+
 		<div class="grid gap-4 sm:grid-cols-2">
 			<SelectField
 				{form}

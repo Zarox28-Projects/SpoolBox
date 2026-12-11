@@ -12,8 +12,8 @@ import {
 	listColors,
 	listSupports
 } from '#lib/server/repositories/catalog.js';
-import { createFilament, findBySlot, listFilaments } from '#lib/server/repositories/filaments.js';
-import { toFilamentInput, toPlacement } from '#lib/server/services/filament-form.js';
+import { findBySlot, listFilaments } from '#lib/server/repositories/filaments.js';
+import { createFilaments, toPlacement } from '#lib/server/services/filament-form.js';
 import { checkInventory } from '#lib/server/services/inventory.js';
 
 import type { Actions, PageServerLoad } from './$types';
@@ -47,6 +47,7 @@ export const load: PageServerLoad = async () => {
 				colorHex: defaultHex,
 				supportId: 'none',
 				hasCore: false,
+				quantity: 1,
 				addedOn: today,
 				initialWeightG: 1000,
 				grossWeightG: 1000,
@@ -73,8 +74,12 @@ export const actions: Actions = {
 			return setError(form, 'slot', m.err_slot_taken());
 		}
 
-		const filament = createFilament(toFilamentInput(form.data), placement);
-		log.info({ id: filament.id, location: placement.location }, 'Filament created');
+		const created = createFilaments(form.data, placement);
+
+		log.info(
+			{ ids: created.map((filament) => filament.id), location: placement.location },
+			'Filaments created'
+		);
 		return { form };
 	}
 };

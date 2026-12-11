@@ -2,8 +2,11 @@ import { colorLabel } from '#lib/color-names.js';
 import { SLOT_CAPACITY } from '#lib/constants.js';
 import type { FilamentFormData } from '#lib/schemas/filament-form.js';
 import type { FilamentInput, Placement } from '#lib/schemas/filament.js';
+import type { Filament } from '#lib/types.js';
 
+import { db } from '../db/index.ts';
 import { getOrCreateBrand, listColors } from '../repositories/catalog.ts';
+import { createFilament } from '../repositories/filaments.ts';
 
 // A palette color picked or typed in the current language is stored under its canonical name,
 // so it is translated when displayed, whatever language the filament was created in
@@ -37,4 +40,16 @@ export function toPlacement(data: FilamentFormData): Placement {
 		location: data.location,
 		slot: SLOT_CAPACITY[data.location] > 0 ? Number(data.slot) : null
 	};
+}
+
+// Adds `quantity` identical spools in one transaction. The first one takes the chosen place; a
+// slot holds a single spool, so the others wait in the buffer until they are placed.
+export function createFilaments(data: FilamentFormData, placement: Placement): Filament[] {
+	const input = toFilamentInput(data);
+
+	return db.transaction(() =>
+		Array.from({ length: data.quantity }, (_, index) =>
+			createFilament(input, index === 0 ? placement : { location: 'buffer', slot: null })
+		)
+	)();
 }
