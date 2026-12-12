@@ -11,7 +11,6 @@
     <sub>The teaser video, including its motion graphics, voice-over and music, was made with AI.</sub>
 </div>
 
-
 ---
 
 ## Table of Contents

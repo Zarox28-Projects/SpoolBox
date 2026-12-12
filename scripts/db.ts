@@ -1,7 +1,6 @@
+import { Database } from 'bun:sqlite';
 import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-
-import { Database } from 'bun:sqlite';
 
 // Same variable as the app, so both always point at the same database
 const DATABASE_PATH = Bun.env.DATABASE_PATH || './data/spoolbox.db';
