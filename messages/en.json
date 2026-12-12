@@ -45,7 +45,7 @@
 	"filament_created": "Filament added",
 	"filaments_created": "{count} filaments added",
 	"quantity": "Quantity",
-	"quantity_hint": "Identical spools, all placed at the chosen location.",
+	"quantity_hint": "Placed at the chosen location.",
 	"quantity_overflow": "Room in {location}: {fit} of {count}. The rest go to the buffer.",
 	"filaments_created_overflow": "{count} filaments added, {buffer} in the buffer",
 	"brand": "Brand",

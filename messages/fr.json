@@ -45,7 +45,7 @@
 	"filament_created": "Filament ajouté",
 	"filaments_created": "{count} filaments ajoutés",
 	"quantity": "Quantité",
-	"quantity_hint": "Bobines identiques, toutes placées à l'emplacement choisi.",
+	"quantity_hint": "Placées à l'emplacement choisi.",
 	"quantity_overflow": "Place dans {location} : {fit} sur {count}. Le reste va dans le buffer.",
 	"filaments_created_overflow": "{count} filaments ajoutés, {buffer} dans le buffer",
 	"brand": "Marque",
