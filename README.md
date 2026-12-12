@@ -4,12 +4,13 @@
     <img src="https://img.shields.io/badge/Bun-000000.svg?logo=bun&logoColor=white&style=for-the-badge"/>
     <img src="https://img.shields.io/badge/SQLite-003B57.svg?logo=sqlite&logoColor=white&style=for-the-badge"/>
     <br/><br/>
-    <a href="TODO_VIDEO_URL">
+    <a href="https://github.com/user-attachments/assets/5b1896f6-4fd6-44bd-bbfa-c878c9f3538b">
         <img src="https://github.com/user-attachments/assets/2814e841-66ec-4f7c-8c03-931b9cfa682b" width="720" alt="Spoolbox teaser"/>
     </a>
     <br/>
     <sub>The teaser video, including its motion graphics, voice-over and music, was made with AI.</sub>
 </div>
+
 
 ---
 
