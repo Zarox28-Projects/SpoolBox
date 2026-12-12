@@ -17,6 +17,7 @@
 	import { m } from '#lib/paraglide/messages.js';
 	import { filamentFormSchema } from '#lib/schemas/filament-form.js';
 	import type { Brand, ColorPreset, CoreInventory, Support } from '#lib/types.js';
+	import { cn } from '#lib/utils.js';
 
 	let {
 		initialForm,
@@ -362,6 +363,19 @@
 						<div class="flex items-center justify-between gap-4">
 							<div class="flex min-w-0 flex-col gap-1">
 								<Form.Label>{m.quantity()}</Form.Label>
+								<Form.Description
+									class={cn(overflowCount > 0 && 'text-amber-600 dark:text-amber-400')}
+								>
+									{#if overflowCount > 0}
+										{m.quantity_overflow({
+											location: locationLabel,
+											fit: freeSlots,
+											count: $formData.quantity
+										})}
+									{:else}
+										{m.quantity_hint()}
+									{/if}
+								</Form.Description>
 							</div>
 							<NumberStepper
 								{...props}
@@ -371,19 +385,6 @@
 								step={1}
 							/>
 						</div>
-						<Form.Description
-							class={overflowCount > 0 ? 'text-amber-600 dark:text-amber-400' : undefined}
-						>
-							{#if overflowCount > 0}
-								{m.quantity_overflow({
-									location: locationLabel,
-									fit: freeSlots,
-									count: $formData.quantity
-								})}
-							{:else}
-								{m.quantity_hint()}
-							{/if}
-						</Form.Description>
 					{/snippet}
 				</Form.Control>
 				<Form.FieldErrors />
