@@ -51,6 +51,7 @@ export function formData(overrides: Partial<FilamentFormData> = {}): FilamentFor
 		colorHex: '#000000',
 		supportId: 'none',
 		hasCore: false,
+		quantity: 1,
 		addedOn: '2026-01-01',
 		initialWeightG: 1000,
 		grossWeightG: 1000,

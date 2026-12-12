@@ -72,7 +72,7 @@ const BRANDS = ['Bambu Lab', 'Polymaker', 'eSun', 'Sunlu'];
 
 // "Printed spool" is fully used by the demo filaments, to show an unavailable support
 const SUPPORTS = [
-	{ name: 'Bambu spool', weightG: 250, quantity: 6 },
+	{ name: 'Bambu spool', weightG: 250, quantity: 12 },
 	{ name: 'Printed spool', weightG: 180, quantity: 4 }
 ];
 

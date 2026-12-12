@@ -9,6 +9,9 @@ export const SLOT_CAPACITY: Record<Location, number> = {
 	buffer: 0
 };
 
+// Most identical spools that can be added in one go
+export const MAX_SPOOLS_PER_ADD = 20;
+
 // Editable list: add the materials you actually use
 export const MATERIALS = [
 	'PLA',

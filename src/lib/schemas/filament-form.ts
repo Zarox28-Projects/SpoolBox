@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { LOCATIONS, MATERIALS, SLOT_CAPACITY } from '#lib/constants.js';
+import { LOCATIONS, MATERIALS, MAX_SPOOLS_PER_ADD, SLOT_CAPACITY } from '#lib/constants.js';
 import { m } from '#lib/paraglide/messages.js';
 
 const text = (max: number) =>
@@ -21,6 +21,13 @@ export const filamentFormSchema = z
 		// A support id as a string, or 'none' for a refill without spool
 		supportId: z.string().default('none'),
 		hasCore: z.boolean().default(false),
+		// How many identical spools to add; only used when adding filaments
+		quantity: z
+			.number({ error: () => m.err_invalid_number() })
+			.int({ error: () => m.err_invalid_number() })
+			.min(1, { error: () => m.err_invalid_number() })
+			.max(MAX_SPOOLS_PER_ADD, { error: () => m.err_invalid_number() })
+			.default(1),
 		addedOn: z.iso.date({ error: () => m.err_invalid_date() }),
 		initialWeightG: z
 			.number({ error: () => m.err_invalid_number() })

@@ -13,10 +13,11 @@
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Progress } from '#lib/components/ui/progress/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
-	import { MATERIALS, SLOT_CAPACITY } from '#lib/constants.js';
+	import { MATERIALS, MAX_SPOOLS_PER_ADD, SLOT_CAPACITY } from '#lib/constants.js';
 	import { m } from '#lib/paraglide/messages.js';
 	import { filamentFormSchema } from '#lib/schemas/filament-form.js';
 	import type { Brand, ColorPreset, CoreInventory, Support } from '#lib/types.js';
+	import { cn } from '#lib/utils.js';
 
 	let {
 		initialForm,
@@ -48,13 +49,22 @@
 		onSuccess?: () => void;
 	} = $props();
 
+	// What the batch being submitted will do, for the confirmation message
+	let submittedCount = 1;
+	let submittedOverflow = 0;
+
 	// svelte-ignore state_referenced_locally
 	const form = superForm(initialForm, {
 		validators: zod4Client(filamentFormSchema),
 		resetForm: mode === 'create',
+		onSubmit: ({ formData }) => {
+			submittedCount = Number(formData.get('quantity')) || 1;
+			submittedOverflow = overflowCount;
+		},
 		onUpdated: ({ form }) => {
 			if (!form.valid) return;
-			toast.success(mode === 'create' ? m.filament_created() : m.saved());
+			if (mode === 'edit') toast.success(m.saved());
+			else toast.success(createdMessage());
 			onSuccess?.();
 		}
 	});
@@ -154,6 +164,38 @@
 	$effect(() => {
 		if (maxGross > 0 && Number($formData.grossWeightG) > maxGross) {
 			$formData.grossWeightG = maxGross;
+		}
+	});
+
+	function createdMessage(): string {
+		if (submittedCount === 1) return m.filament_created();
+		return submittedOverflow > 0
+			? m.filaments_created_overflow({ count: submittedCount, buffer: submittedOverflow })
+			: m.filaments_created({ count: submittedCount });
+	}
+
+	// A slot holds a single spool: the batch fills the free slots of the chosen device and the rest
+	// goes to the buffer. A place without slots takes them all.
+	const freeSlots = $derived(slotItems.filter((item) => !item.disabled).length);
+	const overflowCount = $derived(
+		slotCapacity > 0 ? Math.max(0, (Number($formData.quantity) || 1) - freeSlots) : 0
+	);
+	const locationLabel = $derived(
+		locationItems.find((item) => item.value === $formData.location)?.label ?? ''
+	);
+
+	// Every spool of the batch needs its own support and core, so the stock caps the quantity
+	const maxQuantity = $derived.by(() => {
+		let max = MAX_SPOOLS_PER_ADD;
+		const support = supports.find((item) => String(item.id) === $formData.supportId);
+		if (support) max = Math.min(max, Math.max(1, support.quantity - support.used));
+		if ($formData.hasCore) max = Math.min(max, Math.max(1, coreFree));
+		return max;
+	});
+
+	$effect(() => {
+		if (mode === 'create' && Number($formData.quantity) > maxQuantity) {
+			$formData.quantity = maxQuantity;
 		}
 	});
 
@@ -314,6 +356,41 @@
 	{/if}
 
 	<div class="divide-y rounded-md border">
+		{#if mode === 'create'}
+			<Form.Field {form} name="quantity" class="p-3">
+				<Form.Control>
+					{#snippet children({ props })}
+						<div class="flex items-center justify-between gap-4">
+							<div class="flex min-w-0 flex-col gap-1">
+								<Form.Label>{m.quantity()}</Form.Label>
+								<Form.Description
+									class={cn(overflowCount > 0 && 'text-amber-600 dark:text-amber-400')}
+								>
+									{#if overflowCount > 0}
+										{m.quantity_overflow({
+											location: locationLabel,
+											fit: freeSlots,
+											count: $formData.quantity
+										})}
+									{:else}
+										{m.quantity_hint()}
+									{/if}
+								</Form.Description>
+							</div>
+							<NumberStepper
+								{...props}
+								bind:value={$formData.quantity}
+								min={1}
+								max={maxQuantity}
+								step={1}
+							/>
+						</div>
+					{/snippet}
+				</Form.Control>
+				<Form.FieldErrors />
+			</Form.Field>
+		{/if}
+
 		<Form.Field {form} name="initialWeightG" class="p-3">
 			<Form.Control>
 				{#snippet children({ props })}

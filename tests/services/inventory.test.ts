@@ -64,3 +64,47 @@ describe('checkInventory: cores', () => {
 		expect(checkInventory(formData({ hasCore: true }), filament.id)).toBeNull();
 	});
 });
+
+describe('checkInventory: several spools at once', () => {
+	test('needs one support per spool of the batch', () => {
+		const support = addSupport(250, 2);
+		const id = String(support.id);
+
+		expect(checkInventory(formData({ supportId: id, quantity: 2 }), null)).toBeNull();
+		expect(checkInventory(formData({ supportId: id, quantity: 3 }), null)).toBe('support');
+	});
+
+	test('counts the supports already in use', () => {
+		const support = addSupport(250, 3);
+		addFilament({ supportId: support.id });
+
+		expect(
+			checkInventory(formData({ supportId: String(support.id), quantity: 2 }), null)
+		).toBeNull();
+		expect(checkInventory(formData({ supportId: String(support.id), quantity: 3 }), null)).toBe(
+			'support'
+		);
+	});
+
+	test('needs one core per spool of the batch', () => {
+		const support = addSupport(250, 5);
+		setCoreTotal(2);
+		const id = String(support.id);
+
+		expect(
+			checkInventory(formData({ supportId: id, hasCore: true, quantity: 2 }), null)
+		).toBeNull();
+		expect(checkInventory(formData({ supportId: id, hasCore: true, quantity: 3 }), null)).toBe(
+			'core'
+		);
+	});
+
+	test('ignores the quantity when editing a filament', () => {
+		const support = addSupport(250, 1);
+		const filament = addFilament({ supportId: support.id });
+
+		expect(
+			checkInventory(formData({ supportId: String(support.id), quantity: 5 }), filament.id)
+		).toBeNull();
+	});
+});
