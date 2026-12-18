@@ -301,7 +301,14 @@
 			<Form.Control>
 				{#snippet children({ props })}
 					<Form.Label>{m.added_on()}</Form.Label>
-					<Input {...props} type="date" bind:value={$formData.addedOn} />
+					<!-- iOS gives a native date input its own width and height, which pushed it out of the card:
+						appearance-none lets it follow the size of the other fields -->
+					<Input
+						{...props}
+						type="date"
+						class="max-w-full min-w-0 appearance-none [&::-webkit-date-and-time-value]:text-left"
+						bind:value={$formData.addedOn}
+					/>
 				{/snippet}
 			</Form.Control>
 			<Form.FieldErrors />
