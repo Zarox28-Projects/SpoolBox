@@ -269,10 +269,10 @@
 							<div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
 								<Badge variant={locationVariant(filament)}>{placeLabel(filament)}</Badge>
 								{#if support}
-									<span class="max-w-full truncate text-xs text-muted-foreground">{support}</span>
 									{#if filament.hasCore}
 										<Badge variant="secondary">{m.core_badge()}</Badge>
 									{/if}
+									<span class="max-w-full truncate text-xs text-muted-foreground">{support}</span>
 								{:else}
 									<Badge variant="outline">{m.refill_badge()}</Badge>
 								{/if}
