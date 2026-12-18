@@ -3,6 +3,7 @@
 	import { flip } from 'svelte/animate';
 
 	import SpoolCard from '#lib/components/board/spool-card.svelte';
+	import { startDragAutoscroll, stopDragAutoscroll } from '#lib/drag-autoscroll.js';
 	import type { Placement } from '#lib/schemas/filament.js';
 	import type { Filament } from '#lib/types.js';
 	import { cn } from '#lib/utils.js';
@@ -33,9 +34,11 @@
 
 	function handleConsider(event: CustomEvent<DndEvent<Filament>>) {
 		zoneItems = event.detail.items;
+		if (event.detail.info.trigger === TRIGGERS.DRAG_STARTED) startDragAutoscroll();
 	}
 
 	function handleFinalize(event: CustomEvent<DndEvent<Filament>>) {
+		stopDragAutoscroll();
 		zoneItems = event.detail.items;
 		if (event.detail.info.trigger === TRIGGERS.DROPPED_INTO_ZONE) {
 			onDrop(Number(event.detail.info.id), placement);
