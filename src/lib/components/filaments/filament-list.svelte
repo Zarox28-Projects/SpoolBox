@@ -9,6 +9,7 @@
 	import FilterSelect from '#lib/components/filaments/filter-select.svelte';
 	import { Badge } from '#lib/components/ui/badge/index.js';
 	import { Button } from '#lib/components/ui/button/index.js';
+	import * as Card from '#lib/components/ui/card/index.js';
 	import { Input } from '#lib/components/ui/input/index.js';
 	import { Label } from '#lib/components/ui/label/index.js';
 	import { Switch } from '#lib/components/ui/switch/index.js';
@@ -53,6 +54,13 @@
 		const device = filament.location === 'ams' ? m.loc_ams_short() : m.loc_sh01_short();
 		return `${device} · ${m.slot_label({ n: filament.slot ?? 0 })}`;
 	}
+
+	const locationVariant = (filament: Filament) =>
+		filament.location === 'storage'
+			? 'secondary'
+			: filament.location === 'buffer'
+				? 'outline'
+				: 'default';
 
 	const nameOf = (filament: Filament) =>
 		`${filament.brandName} ${filament.material} ${filament.line} ${colorLabel(filament.colorName)}`;
@@ -207,7 +215,78 @@
 			{m.no_results()}
 		</p>
 	{:else}
-		<div class="relative overflow-x-auto overscroll-x-none rounded-xl border">
+		<!-- On a phone the table would scroll sideways: each spool is a card instead -->
+		<ul class="grid gap-3 md:hidden">
+			{#each filtered as filament (filament.id)}
+				{@const isLow = filament.remainingPct < lowStockPercent}
+				{@const support = supportName(filament)}
+				<li animate:flip={{ duration: 250 }}>
+					<Card.Root size="sm">
+						<Card.Content class="flex flex-col gap-3">
+							<div class="flex items-center gap-3">
+								<SpoolIcon
+									color={filament.colorHex}
+									material={filament.material}
+									class="size-11 shrink-0"
+								/>
+								<div class="min-w-0 flex-1">
+									<p class="truncate font-medium">
+										{filament.brandName}
+										{filament.material}
+									</p>
+									<p class="truncate text-xs text-muted-foreground">
+										{[filament.line, colorLabel(filament.colorName)].filter(Boolean).join(' · ')}
+									</p>
+								</div>
+								<Button
+									variant="ghost"
+									size="icon"
+									onclick={() => (editing = filament)}
+									aria-label={m.edit()}
+									title={m.edit()}
+								>
+									<Pencil class="size-4" />
+								</Button>
+							</div>
+
+							<div class="flex flex-col gap-1">
+								<div class="h-1.5 overflow-hidden rounded-full bg-muted">
+									<div
+										class={cn(
+											'h-full rounded-full transition-[width,background-color] duration-500 ease-out motion-reduce:transition-none',
+											isLow ? 'bg-destructive' : 'bg-primary'
+										)}
+										style:width="{Math.round(filament.remainingPct)}%"
+									></div>
+								</div>
+								<span class={cn('text-xs tabular-nums', isLow && 'font-medium text-destructive')}>
+									<AnimatedNumber value={filament.remainingG} /> g ·
+									<AnimatedNumber value={filament.remainingPct} /> %
+									{#if isLow}· {m.low_stock()}{/if}
+								</span>
+							</div>
+
+							<div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
+								<Badge variant={locationVariant(filament)}>{placeLabel(filament)}</Badge>
+								{#if support}
+									<span class="max-w-full truncate text-xs text-muted-foreground">{support}</span>
+									{#if filament.hasCore}
+										<Badge variant="secondary">{m.core_badge()}</Badge>
+									{/if}
+								{:else}
+									<Badge variant="outline">{m.refill_badge()}</Badge>
+								{/if}
+								<span class="ml-auto text-xs text-muted-foreground">
+									{formatDate(filament.addedOn)}
+								</span>
+							</div>
+						</Card.Content>
+					</Card.Root>
+				</li>
+			{/each}
+		</ul>
+
+		<div class="relative hidden overflow-x-auto overscroll-x-none rounded-xl border md:block">
 			<table class="w-full text-sm">
 				<thead class="border-b bg-muted/40 text-left text-xs text-muted-foreground uppercase">
 					<tr>
@@ -240,30 +319,11 @@
 										<span class="block truncate text-xs text-muted-foreground">
 											{[filament.line, colorLabel(filament.colorName)].filter(Boolean).join(' · ')}
 										</span>
-										<!-- Support and core columns are hidden below md: show them under the name -->
-										<span
-											class="mt-1 flex flex-wrap items-center gap-1 text-xs text-muted-foreground md:hidden"
-										>
-											{#if support}
-												<span class="truncate">{support}</span>
-												{#if filament.hasCore}
-													<Badge variant="secondary">{m.core_badge()}</Badge>
-												{/if}
-											{:else}
-												<Badge variant="outline">{m.refill_badge()}</Badge>
-											{/if}
-										</span>
 									</div>
 								</div>
 							</td>
 							<td class="px-3 py-2 whitespace-nowrap">
-								<Badge
-									variant={filament.location === 'storage'
-										? 'secondary'
-										: filament.location === 'buffer'
-											? 'outline'
-											: 'default'}
-								>
+								<Badge variant={locationVariant(filament)}>
 									{placeLabel(filament)}
 								</Badge>
 							</td>
