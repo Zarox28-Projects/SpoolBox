@@ -46,12 +46,12 @@ That said, you are welcome to use it as a base for your own project: fork it, ch
 
 - Board with drag and drop between the AMS (4 slots), the dryer (2 slots), storage and a buffer for new spools
 - Confirmation before swapping two spools, and an undo button after every move
-- Remaining filament computed from the weight on the scale minus the weight of the spool support
+- Remaining filament computed from the weight on the scale minus the weight of the spool support, with the date of the last weighing
 - 14 materials, including the carbon and glass fiber variants (PLA-CF, PETG-CF, ABS-GF, PA-CF, PET-CF, PPS-CF), each with its own spool icon
 - Materials guide with the use, difficulty, requirements and heat, UV, impact and stiffness ratings of every material, with search, filters and sorting, and the number of spools you own for each
 - Color palette with a custom color picker
 - Inventory of spool supports and printed spool cores, with live availability in the form
-- Filament list with accent-insensitive search, filters and sorting
+- Filament list with accent-insensitive search, filters and sorting, including by date of the last weighing
 - Low stock alert with a configurable threshold
 - Password login, with optional single sign-on through any OpenID Connect provider such as Authentik
 - Export and import of all data as a versioned JSON file
