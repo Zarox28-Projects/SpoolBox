@@ -15,6 +15,7 @@
 	import { Switch } from '#lib/components/ui/switch/index.js';
 	import { MATERIALS, MAX_SPOOLS_PER_ADD, SLOT_CAPACITY } from '#lib/constants.js';
 	import { m } from '#lib/paraglide/messages.js';
+	import { getLocale } from '#lib/paraglide/runtime.js';
 	import { filamentFormSchema } from '#lib/schemas/filament-form.js';
 	import type { Brand, ColorPreset, CoreInventory, Support } from '#lib/types.js';
 	import { cn } from '#lib/utils.js';
@@ -31,6 +32,7 @@
 		colors,
 		coreInventory,
 		current,
+		weighedOn,
 		occupiedSlots = [],
 		onSuccess
 	}: {
@@ -45,6 +47,8 @@
 		colors: ColorPreset[];
 		coreInventory: CoreInventory;
 		current?: { supportId: number | null; hasCore: boolean };
+		// Date of the last weighing, shown when editing
+		weighedOn?: string;
 		occupiedSlots?: { location: string; slot: number }[];
 		onSuccess?: () => void;
 	} = $props();
@@ -423,6 +427,15 @@
 						<div class="flex min-w-0 flex-col gap-1">
 							<Form.Label>{m.gross_weight()}</Form.Label>
 							<Form.Description>{m.gross_weight_hint()}</Form.Description>
+							{#if weighedOn}
+								<span class="text-xs text-muted-foreground">
+									{m.last_weighed({
+										date: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' }).format(
+											new Date(`${weighedOn}T00:00:00`)
+										)
+									})}
+								</span>
+							{/if}
 						</div>
 						<NumberStepper
 							{...props}

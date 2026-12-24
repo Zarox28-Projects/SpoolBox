@@ -29,6 +29,7 @@ export interface Filament {
 	supportId: number | null;
 	hasCore: boolean;
 	addedOn: string;
+	weighedOn: string;
 	initialWeightG: number;
 	grossWeightG: number;
 	remainingG: number;
