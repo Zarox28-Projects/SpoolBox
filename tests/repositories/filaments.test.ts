@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 
-import { createFilament, deleteFilament, getFilament } from '#lib/server/repositories/filaments.js';
+import { db } from '#lib/server/db/index.js';
+import {
+	createFilament,
+	deleteFilament,
+	getFilament,
+	updateFilament
+} from '#lib/server/repositories/filaments.js';
 
 import { addFilament, addSupport, filamentInput, resetDatabase } from '../helpers.ts';
 
@@ -69,5 +75,51 @@ describe('database rules', () => {
 		expect(deleteFilament(filament.id)).toBe(true);
 		expect(getFilament(filament.id)).toBeNull();
 		expect(deleteFilament(filament.id)).toBe(false);
+	});
+});
+
+describe('last weighing', () => {
+	const today = () => db.query<{ day: string }, []>("SELECT date('now') AS day").get()!.day;
+
+	// Puts the last weighing in the past, to see whether a save changes it
+	const weighedLongAgo = (id: number) =>
+		db.query("UPDATE filaments SET weighed_on = '2026-01-01' WHERE id = $id").run({ id });
+
+	test('a new filament was weighed today, whatever the date added', () => {
+		const filament = addFilament({ addedOn: '2026-01-01' });
+
+		expect(filament.weighedOn).toBe(today());
+	});
+
+	test('a new weight on the scale updates the date', () => {
+		const filament = addFilament({ grossWeightG: 800 });
+		weighedLongAgo(filament.id);
+
+		const updated = updateFilament(filament.id, filamentInput({ grossWeightG: 750 }));
+
+		expect(updated?.weighedOn).toBe(today());
+	});
+
+	test('saying the spool was weighed again updates the date, even with the same weight', () => {
+		const filament = addFilament({ grossWeightG: 1000 });
+		weighedLongAgo(filament.id);
+
+		const updated = updateFilament(filament.id, filamentInput({ grossWeightG: 1000 }), {
+			weighedToday: true
+		});
+
+		expect(updated?.weighedOn).toBe(today());
+	});
+
+	test('saving anything else keeps the date', () => {
+		const filament = addFilament({ grossWeightG: 800 });
+		weighedLongAgo(filament.id);
+
+		const updated = updateFilament(
+			filament.id,
+			filamentInput({ grossWeightG: 800, line: 'Matte', colorName: 'Red', colorHex: '#FF0000' })
+		);
+
+		expect(updated).toMatchObject({ line: 'Matte', weighedOn: '2026-01-01' });
 	});
 });

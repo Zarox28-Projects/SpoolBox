@@ -64,6 +64,8 @@ interface SeedFilament {
 	initialG?: number;
 	remainingG: number;
 	addedOn: string;
+	// Defaults to the date added
+	weighedOn?: string;
 	location: Location;
 	slot?: number;
 }
@@ -89,6 +91,7 @@ const FILAMENTS: SeedFilament[] = [
 		support: 'Bambu spool',
 		remainingG: 842,
 		addedOn: '2026-10-04',
+		weighedOn: '2026-12-10',
 		location: 'ams',
 		slot: 1
 	},
@@ -101,6 +104,7 @@ const FILAMENTS: SeedFilament[] = [
 		support: 'Bambu spool',
 		remainingG: 615,
 		addedOn: '2026-10-18',
+		weighedOn: '2026-12-02',
 		location: 'ams',
 		slot: 2
 	},
@@ -114,6 +118,7 @@ const FILAMENTS: SeedFilament[] = [
 		hasCore: true,
 		remainingG: 960,
 		addedOn: '2026-11-02',
+		weighedOn: '2026-11-20',
 		location: 'ams',
 		slot: 3
 	},
@@ -127,6 +132,7 @@ const FILAMENTS: SeedFilament[] = [
 		initialG: 500,
 		remainingG: 300,
 		addedOn: '2026-09-21',
+		weighedOn: '2026-12-15',
 		location: 'ams',
 		slot: 4
 	},
@@ -354,10 +360,10 @@ function seed(db: Database): void {
 		const insert = db.query(
 			`INSERT INTO filaments (
 				brand_id, material, line, color_name, color_hex, support_id, has_core,
-				added_on, initial_weight_g, gross_weight_g, location, slot
+				added_on, weighed_on, initial_weight_g, gross_weight_g, location, slot
 			) VALUES (
 				$brandId, $material, $line, $colorName, $colorHex, $supportId, $hasCore,
-				$addedOn, $initialWeightG, $grossWeightG, $location, $slot
+				$addedOn, $weighedOn, $initialWeightG, $grossWeightG, $location, $slot
 			)`
 		);
 
@@ -373,6 +379,7 @@ function seed(db: Database): void {
 				supportId: support?.id ?? null,
 				hasCore: filament.hasCore ? 1 : 0,
 				addedOn: filament.addedOn,
+				weighedOn: filament.weighedOn ?? filament.addedOn,
 				initialWeightG: filament.initialG ?? 1000,
 				// The weighing includes the support, like on a real scale
 				grossWeightG: filament.remainingG + (support?.weightG ?? 0),

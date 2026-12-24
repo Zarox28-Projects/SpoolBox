@@ -26,6 +26,8 @@ const filamentSchema = z
 		support: name.nullable(),
 		hasCore: z.boolean(),
 		addedOn: z.iso.date(),
+		// Missing from the backups made before it existed: the date added is used then
+		weighedOn: z.iso.date().optional(),
 		initialWeightG: z.number().positive().max(10_000),
 		grossWeightG: z.number().min(0).max(20_000),
 		location: z.enum(LOCATIONS),

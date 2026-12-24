@@ -13,6 +13,8 @@
 		min?: number;
 		max?: number;
 		step?: number;
+		// Called when the user changes the value, even to the same one it had
+		onedit?: () => void;
 	};
 
 	let {
@@ -20,6 +22,7 @@
 		min = 0,
 		max = 99999,
 		step = 1,
+		onedit,
 		class: className,
 		...rest
 	}: Props = $props();
@@ -28,6 +31,7 @@
 	function change(delta: number) {
 		const current = Number.isFinite(value) ? value : 0;
 		value = Math.min(max, Math.max(min, Math.round((current + delta) * 100) / 100));
+		onedit?.();
 	}
 
 	// A typed value outside the bounds is brought back inside them once the field is left
@@ -57,6 +61,7 @@
 		{min}
 		{max}
 		{step}
+		oninput={() => onedit?.()}
 		onchange={clamp}
 		onfocus={(event) => event.currentTarget.select()}
 		class={cn(

@@ -53,6 +53,7 @@ export function formData(overrides: Partial<FilamentFormData> = {}): FilamentFor
 		hasCore: false,
 		quantity: 1,
 		addedOn: '2026-01-01',
+		weighedToday: false,
 		initialWeightG: 1000,
 		grossWeightG: 1000,
 		location: 'buffer',

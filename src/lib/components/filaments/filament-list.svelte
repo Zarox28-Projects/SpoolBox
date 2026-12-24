@@ -74,7 +74,9 @@
 		oldest: (a, b) => a.addedOn.localeCompare(b.addedOn) || a.id - b.id,
 		name: (a, b) => nameOf(a).localeCompare(nameOf(b)),
 		'remaining-asc': (a, b) => a.remainingPct - b.remainingPct,
-		'remaining-desc': (a, b) => b.remainingPct - a.remainingPct
+		'remaining-desc': (a, b) => b.remainingPct - a.remainingPct,
+		'weighed-oldest': (a, b) => a.weighedOn.localeCompare(b.weighedOn) || a.id - b.id,
+		'weighed-newest': (a, b) => b.weighedOn.localeCompare(a.weighedOn) || b.id - a.id
 	};
 
 	const filtered = $derived.by(() => {
@@ -139,7 +141,9 @@
 		{ value: 'oldest', label: m.sort_oldest() },
 		{ value: 'name', label: m.sort_name() },
 		{ value: 'remaining-asc', label: m.sort_remaining_asc() },
-		{ value: 'remaining-desc', label: m.sort_remaining_desc() }
+		{ value: 'remaining-desc', label: m.sort_remaining_desc() },
+		{ value: 'weighed-oldest', label: m.sort_weighed_oldest() },
+		{ value: 'weighed-newest', label: m.sort_weighed_newest() }
 	]);
 
 	const dateFormat = $derived(new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' }));
@@ -264,6 +268,9 @@
 									<AnimatedNumber value={filament.remainingPct} /> %
 									{#if isLow}· {m.low_stock()}{/if}
 								</span>
+								<span class="text-xs text-muted-foreground">
+									{m.last_weighed({ date: formatDate(filament.weighedOn) })}
+								</span>
 							</div>
 
 							<div class="flex flex-wrap items-center gap-x-1.5 gap-y-1">
@@ -295,6 +302,7 @@
 						<th class="px-3 py-2 font-medium">{m.col_remaining()}</th>
 						<th class="hidden px-3 py-2 font-medium md:table-cell">{m.col_support()}</th>
 						<th class="hidden px-3 py-2 font-medium md:table-cell">{m.col_core()}</th>
+						<th class="hidden px-3 py-2 font-medium lg:table-cell">{m.col_weighed()}</th>
 						<th class="hidden px-3 py-2 font-medium lg:table-cell">{m.col_added()}</th>
 						<th class="w-12 px-3 py-2"><span class="sr-only">{m.edit()}</span></th>
 					</tr>
@@ -358,6 +366,9 @@
 								{:else}
 									<span class="text-muted-foreground">—</span>
 								{/if}
+							</td>
+							<td class="hidden px-3 py-2 whitespace-nowrap text-muted-foreground lg:table-cell">
+								{formatDate(filament.weighedOn)}
 							</td>
 							<td class="hidden px-3 py-2 whitespace-nowrap text-muted-foreground lg:table-cell">
 								{formatDate(filament.addedOn)}
