@@ -144,6 +144,19 @@
 		}
 	});
 
+	// Using the weight field counts as a weighing, even when the weight ends up the same
+	// (a spool still closed weighs the same each time): nothing else in the form would tell
+	function markWeighed() {
+		if (mode === 'edit') $formData.weighedToday = true;
+	}
+
+	// The date of the last weighing, or today once the weight field has been used
+	const weighedLabel = $derived.by(() => {
+		if (!weighedOn) return '';
+		const day = $formData.weighedToday ? new Date() : new Date(`${weighedOn}T00:00:00`);
+		return new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' }).format(day);
+	});
+
 	// Remaining filament = weighing minus the weight of the selected support
 	const supportWeight = $derived(
 		supports.find((support) => String(support.id) === $formData.supportId)?.weightG ?? 0
@@ -216,6 +229,9 @@
 <form novalidate method="POST" {action} use:enhance class="flex flex-col gap-6" id={formId}>
 	{#if filamentId !== undefined}
 		<input type="hidden" name="id" value={filamentId} />
+		{#if $formData.weighedToday}
+			<input type="hidden" name="weighedToday" value="true" />
+		{/if}
 	{/if}
 
 	<div class="grid gap-4 sm:grid-cols-2">
@@ -429,11 +445,7 @@
 							<Form.Description>{m.gross_weight_hint()}</Form.Description>
 							{#if weighedOn}
 								<span class="text-xs text-muted-foreground">
-									{m.last_weighed({
-										date: new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium' }).format(
-											new Date(`${weighedOn}T00:00:00`)
-										)
-									})}
+									{m.last_weighed({ date: weighedLabel })}
 								</span>
 							{/if}
 						</div>
@@ -443,6 +455,7 @@
 							min={0}
 							max={maxGross}
 							step={10}
+							onedit={markWeighed}
 						/>
 					</div>
 				{/snippet}

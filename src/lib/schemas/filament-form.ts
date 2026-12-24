@@ -29,6 +29,9 @@ export const filamentFormSchema = z
 			.max(MAX_SPOOLS_PER_ADD, { error: () => m.err_invalid_number() })
 			.default(1),
 		addedOn: z.iso.date({ error: () => m.err_invalid_date() }),
+		// Only used when editing: the weight field was used, so the spool was weighed again
+		// even if the weight did not change
+		weighedToday: z.boolean().default(false),
 		initialWeightG: z
 			.number({ error: () => m.err_invalid_number() })
 			.positive({ error: () => m.err_invalid_number() })

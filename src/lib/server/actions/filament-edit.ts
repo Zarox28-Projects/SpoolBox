@@ -30,7 +30,8 @@ export async function saveFilament({ request }: { request: Request }) {
 	if (problem === 'support') return setError(form, 'supportId', m.err_support_unavailable());
 	if (problem === 'core') return setError(form, 'hasCore', m.err_core_unavailable());
 
-	if (!updateFilament(id, toFilamentInput(form.data))) return fail(404, { form });
+	const weighedToday = form.data.weighedToday;
+	if (!updateFilament(id, toFilamentInput(form.data), { weighedToday })) return fail(404, { form });
 
 	log.info({ id }, 'Filament updated');
 	return { form };

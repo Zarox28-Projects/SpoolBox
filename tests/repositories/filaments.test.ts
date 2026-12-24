@@ -100,6 +100,17 @@ describe('last weighing', () => {
 		expect(updated?.weighedOn).toBe(today());
 	});
 
+	test('saying the spool was weighed again updates the date, even with the same weight', () => {
+		const filament = addFilament({ grossWeightG: 1000 });
+		weighedLongAgo(filament.id);
+
+		const updated = updateFilament(filament.id, filamentInput({ grossWeightG: 1000 }), {
+			weighedToday: true
+		});
+
+		expect(updated?.weighedOn).toBe(today());
+	});
+
 	test('saving anything else keeps the date', () => {
 		const filament = addFilament({ grossWeightG: 800 });
 		weighedLongAgo(filament.id);

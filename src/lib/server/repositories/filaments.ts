@@ -106,19 +106,27 @@ export function createFilament(
 	return getFilament(Number(result.lastInsertRowid))!;
 }
 
-// A new weight on the scale is a new weighing: saving anything else leaves the date alone
+// A new weight on the scale is a new weighing, and so is a spool the user says was weighed again
+// with the same result. Saving anything else leaves the date alone
 // (in an UPDATE, every column on the right still holds its old value)
-export function updateFilament(id: number, input: FilamentInput): Filament | null {
+export function updateFilament(
+	id: number,
+	input: FilamentInput,
+	{ weighedToday = false }: { weighedToday?: boolean } = {}
+): Filament | null {
 	db.query(
 		`UPDATE filaments SET
 			brand_id = $brandId, material = $material, line = $line,
 			color_name = $colorName, color_hex = $colorHex, support_id = $supportId,
 			has_core = $hasCore, added_on = $addedOn,
-			weighed_on = CASE WHEN gross_weight_g <> $grossWeightG THEN date('now') ELSE weighed_on END,
+			weighed_on = CASE
+				WHEN $weighedToday = 1 OR gross_weight_g <> $grossWeightG THEN date('now')
+				ELSE weighed_on
+			END,
 			initial_weight_g = $initialWeightG, gross_weight_g = $grossWeightG,
 			updated_at = datetime('now')
 		WHERE id = $id`
-	).run({ ...toParams(input), id });
+	).run({ ...toParams(input), weighedToday: weighedToday ? 1 : 0, id });
 
 	return getFilament(id);
 }
