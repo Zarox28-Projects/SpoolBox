@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, test } from 'bun:test';
 
 import { backupSchema, type Backup } from '#lib/schemas/backup.js';
+import { db } from '#lib/server/db/index.js';
 import {
 	getOrCreateBrand,
 	setCoreTotal,
@@ -27,6 +28,9 @@ function seed() {
 		{ location: 'storage', slot: null }
 	);
 	addFilament({ material: 'PETG', supportId: spool.id, grossWeightG: 900 });
+
+	// One spool that was not weighed today, to check that the date survives
+	db.run("UPDATE filaments SET weighed_on = '2026-02-03' WHERE color_name = 'Gold'");
 }
 
 // Goes through the JSON and the schema, like a real file would
@@ -45,6 +49,19 @@ describe('backup', () => {
 
 		expect(counts).toEqual({ filaments: 3, brands: 2, supports: 1 });
 		expect(buildBackup().data).toEqual(before.data);
+	});
+
+	test('a backup made before the last weighing existed uses the date added', () => {
+		seed();
+		const old = JSON.parse(JSON.stringify(buildBackup()));
+		for (const filament of old.data.filaments) delete filament.weighedOn;
+
+		resetDatabase();
+		importBackup(backupSchema.parse(old));
+
+		for (const filament of buildBackup().data.filaments) {
+			expect(filament.weighedOn).toBe(filament.addedOn);
+		}
 	});
 
 	test('an import replaces everything that was there', () => {

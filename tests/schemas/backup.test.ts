@@ -38,6 +38,16 @@ describe('backupSchema', () => {
 		expect(accepts(valid())).toBe(true);
 	});
 
+	test('the date of the last weighing is optional but must be a date', () => {
+		const withDate = valid();
+		Object.assign(withDate.data.filaments[0], { weighedOn: '2026-02-03' });
+		expect(accepts(withDate)).toBe(true);
+
+		const invalid = valid();
+		Object.assign(invalid.data.filaments[0], { weighedOn: 'yesterday' });
+		expect(accepts(invalid)).toBe(false);
+	});
+
 	test('rejects a file from another app or another version', () => {
 		expect(accepts({ ...valid(), app: 'other' })).toBe(false);
 		expect(accepts({ ...valid(), version: 2 })).toBe(false);

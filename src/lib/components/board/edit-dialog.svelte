@@ -83,6 +83,7 @@
 					{colors}
 					{coreInventory}
 					current={{ supportId: filament.supportId, hasCore: filament.hasCore }}
+					weighedOn={filament.weighedOn}
 					onSuccess={() => (filament = null)}
 				/>
 			{/key}

@@ -19,6 +19,7 @@ interface FilamentRow {
 	support: string | null;
 	has_core: number;
 	added_on: string;
+	weighed_on: string;
 	initial_weight_g: number;
 	gross_weight_g: number;
 	location: Location;
@@ -43,7 +44,7 @@ export function buildBackup(): Backup {
 		.query<FilamentRow, []>(
 			`SELECT
 				b.name AS brand, f.material, f.line, f.color_name, f.color_hex, s.name AS support,
-				f.has_core, f.added_on, f.initial_weight_g, f.gross_weight_g, f.location, f.slot
+				f.has_core, f.added_on, f.weighed_on, f.initial_weight_g, f.gross_weight_g, f.location, f.slot
 			FROM filaments f
 			JOIN brands b ON b.id = f.brand_id
 			LEFT JOIN spool_supports s ON s.id = f.support_id
@@ -59,6 +60,7 @@ export function buildBackup(): Backup {
 			support: row.support,
 			hasCore: row.has_core === 1,
 			addedOn: row.added_on,
+			weighedOn: row.weighed_on,
 			initialWeightG: row.initial_weight_g,
 			grossWeightG: row.gross_weight_g,
 			location: row.location,
@@ -124,10 +126,10 @@ export function importBackup(backup: Backup): DataCounts {
 		const insert = db.query(
 			`INSERT INTO filaments (
 				brand_id, material, line, color_name, color_hex, support_id, has_core,
-				added_on, initial_weight_g, gross_weight_g, location, slot
+				added_on, weighed_on, initial_weight_g, gross_weight_g, location, slot
 			) VALUES (
 				$brandId, $material, $line, $colorName, $colorHex, $supportId, $hasCore,
-				$addedOn, $initialWeightG, $grossWeightG, $location, $slot
+				$addedOn, $weighedOn, $initialWeightG, $grossWeightG, $location, $slot
 			)`
 		);
 
@@ -141,6 +143,7 @@ export function importBackup(backup: Backup): DataCounts {
 				supportId: filament.support === null ? null : supportIds.get(nameKey(filament.support))!,
 				hasCore: filament.hasCore ? 1 : 0,
 				addedOn: filament.addedOn,
+				weighedOn: filament.weighedOn ?? filament.addedOn,
 				initialWeightG: filament.initialWeightG,
 				grossWeightG: filament.grossWeightG,
 				location: filament.location,
